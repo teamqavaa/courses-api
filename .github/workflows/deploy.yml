@@ -79,7 +79,8 @@ jobs:
             DB_USER=${{ secrets.DB_USER }}
             DB_PASSWORD=${{ secrets.DB_PASSWORD }}
             DJANGO_SECRET_KEY=${{ secrets.SECRET_KEY }}
-          flags: '--add-cloudsql-instances=${{ secrets.CLOUD_SQL_CONNECTION_NAME }} --allow-unauthenticated'
+          # min-instances=1 : l'accueil du site appelle cette API, pas de démarrage à froid
+          flags: '--add-cloudsql-instances=${{ secrets.CLOUD_SQL_CONNECTION_NAME }} --allow-unauthenticated --min-instances=1 --cpu-boost'
 
       - name: Show Service URL
         run: |
