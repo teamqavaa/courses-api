@@ -196,3 +196,13 @@ l'endpoint d'exécution renvoie `502`.
 Déploiement (`.github/workflows/deploy.yml`, push sur `main`) : build → job Cloud Run
 `migrate` + seeds → service Cloud Run. La production doit fournir un Piston privé via
 `PISTON_URL` ; Cloud Run n'héberge pas Piston.
+
+## Fichiers uploadés (Google Cloud Storage)
+
+Setting `STORAGES` construit par `core/storage.py` : si `GS_BUCKET_NAME` est défini (production,
+`deploy.yml`), `default_storage` = bucket GCS public en lecture (`django-storages[google]`, URL
+`https://storage.googleapis.com/<bucket>/<chemin>` sans signature) ; sinon disque local `app/media/`
+(servi sous `/media/` seulement en DEBUG). Concerne les miniatures et vidéos promo uploadées
+(`CourseSerializer._handle_file_upload`, qui enregistre l'URL absolue dans `thumbnail`), `Resource.file`
+et `PaymentProvider.logo`. Création du bucket et droits : `infrastructure/gcs/` (script + README).
+Tests : `core/tests_storage.py`.

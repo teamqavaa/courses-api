@@ -16,6 +16,8 @@ env:
   REPOSITORY: my-repository
   SERVICE_NAME: contents-lab-api
   JOB_NAME: contents-lab-migrate
+  # Bucket GCS des fichiers uploadés (créé par infrastructure/gcs/setup-media-bucket.sh)
+  MEDIA_BUCKET: contents-lab-api-media
 
 jobs:
   deploy:
@@ -79,6 +81,7 @@ jobs:
             DB_USER=${{ secrets.DB_USER }}
             DB_PASSWORD=${{ secrets.DB_PASSWORD }}
             DJANGO_SECRET_KEY=${{ secrets.SECRET_KEY }}
+            GS_BUCKET_NAME=${{ env.MEDIA_BUCKET }}
           flags: '--add-cloudsql-instances=${{ secrets.CLOUD_SQL_CONNECTION_NAME }} --allow-unauthenticated'
 
       - name: Show Service URL

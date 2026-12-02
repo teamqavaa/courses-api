@@ -6,6 +6,8 @@ import os
 from pathlib import Path
 from dotenv import load_dotenv
 
+from core.storage import build_storages
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # 🟢 Priorité : .env d'abord, puis .env.local par-dessus pour écraser en dev local
@@ -152,7 +154,13 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+
+# Fichiers uploadés : bucket GCS si GS_BUCKET_NAME est défini (production), sinon disque local
+# (servi sous /media/ uniquement en DEBUG). Voir core/storage.py.
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+GS_BUCKET_NAME = os.getenv('GS_BUCKET_NAME') or None
+STORAGES = build_storages(GS_BUCKET_NAME)
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
