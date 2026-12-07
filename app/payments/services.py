@@ -206,7 +206,9 @@ class PaymentService:
         if provider_code == "QAVAA":
             return {
                 'transaction_reference': f"qavaa_tx_{payment.id.hex[:12]}",
-                'client_secret': f"https://qi-front-app-l2tbnetuqa-ew.a.run.app/qavaa?order_id={order.id}"
+                # Chemin relatif : le front redirige sur son propre domaine
+                # (learn2ignite.com ou domaine de test), jamais vers un hôte codé en dur
+                'client_secret': f"/qavaa?order_id={order.id}"
             }
         elif provider_code == "IGNITE":
             return {
