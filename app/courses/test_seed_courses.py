@@ -107,8 +107,8 @@ class SeedCourseThumbnailTests(TestCase):
 
     def test_le_seed_remplace_une_miniature_supprimee_en_base(self):
         run_seed()
-        course = Course.objects.get(slug='advanced-devops-docker-pipeline-mastery')
-        Course.objects.filter(pk=course.pk).update(
+        slug = 'advanced-devops-docker-pipeline-mastery'
+        Course.objects.filter(slug=slug).update(
             thumbnail=f'https://images.unsplash.com/{self.PHOTO_SUPPRIMEE}'
         )
         run_seed()
