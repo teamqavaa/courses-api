@@ -145,6 +145,19 @@ Endpoints (authentification SSO obligatoire, uniquement les inscriptions du `sub
 
 `GET /api/courses/my-enrollments/` (liste des cours inscrits, format catalogue) reste disponible.
 
+## Favoris (`favorites/`)
+
+Cœur des cartes de cours de contents-lab (`/courses`). Modèle `Favorite` (`user_id` = sub SSO, `course`,
+unique par couple). Authentification `SSOAuthentication` obligatoire ; seuls les favoris de l'utilisateur du token.
+
+| Route | Réponse |
+|---|---|
+| `GET /api/favorites/` | `[{course_id, course_slug, created_at}]`, cours publiés uniquement, plus récents d'abord |
+| `POST /api/favorites/` `{course_id}` | `201` ajouté, `200` s'il y était déjà ; `404` si le cours n'existe pas ou n'est pas publié |
+| `DELETE /api/favorites/<course_id>/` | `204`, même si le cours n'était pas en favori |
+
+Tests : `favorites/tests.py`.
+
 ### Activités réussies → progression (`core/signals.py`, `enrollments/receivers.py`)
 
 Signaux (aucun import croisé : `lab/` et `quizzes/` émettent, `enrollments/` écoute, branché dans

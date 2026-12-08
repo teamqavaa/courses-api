@@ -52,6 +52,7 @@ urlpatterns = [
     path('api/', include('payment_providers.urls')),
     path('api/', include('lab.urls')),
     path('api/', include('quizzes.urls')),
+    path('api/', include('favorites.urls')),
 
 ]
 
