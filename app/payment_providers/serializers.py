@@ -27,7 +27,7 @@ class PaymentProviderSerializer(serializers.ModelSerializer):
     def validate_code(self, value):
         """Vérifie que le code fourni fait bien partie des choix autorisés."""
         if value not in PaymentProvider.ProviderCode.values:
-            raise serializers.ValidationError(f"Le code '{value}' n'est pas un prestataire de paiement valide.")
+            raise serializers.ValidationError(f"'{value}' is not a valid payment provider code.")
         return value
 
     def create(self, validated_data):

@@ -128,4 +128,4 @@ class Lesson(models.Model):
         """Une leçon LAB doit pointer vers un lab."""
         super().clean()
         if self.lesson_type == self.LessonType.LAB and not self.lab_id:
-            raise ValidationError({'lab': "Une leçon de type LAB doit être rattachée à un lab."})
+            raise ValidationError({'lab': "A LAB lesson must be linked to a lab."})

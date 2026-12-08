@@ -42,7 +42,7 @@ class CourseHighlightCreateUpdateSerializer(serializers.ModelSerializer):
         if not self.instance and course and order:
             if CourseHighlight.objects.filter(course=course, order=order).exists():
                 raise serializers.ValidationError({
-                    "order": f"Un point fort avec l'ordre {order} existe déjà pour ce cours."
+                    "order": f"A highlight with order {order} already exists for this course."
                 })
 
         return attrs

@@ -36,7 +36,7 @@ def can_edit_quiz(user, quiz):
 
 def ensure_can_edit_quiz(user, quiz):
     if not can_edit_quiz(user, quiz):
-        raise PermissionDenied("Vous ne pouvez modifier que vos propres quiz.")
+        raise PermissionDenied("You can only edit your own quizzes.")
 
 
 def can_take_quiz(user, quiz):
@@ -54,4 +54,4 @@ def can_take_quiz(user, quiz):
 
 def ensure_can_take_quiz(user, quiz):
     if not can_take_quiz(user, quiz):
-        raise PermissionDenied("Inscrivez-vous au cours pour passer ce quiz.")
+        raise PermissionDenied("Enroll in the course to take this quiz.")

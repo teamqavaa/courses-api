@@ -76,7 +76,7 @@ class SSOOAuth2Authentication(BaseAuthentication):
         try:
             token = auth_header.split(' ')[1]
         except IndexError:
-            raise AuthenticationFailed("Token mal formé")
+            raise AuthenticationFailed("Malformed token")
 
         introspect_url = os.getenv("SSO_INTROSPECT_URL", "http://host.docker.internal:8000/o/introspect/")
         client_id = os.getenv("SSO_CLIENT_ID")
@@ -111,7 +111,7 @@ class SSOOAuth2Authentication(BaseAuthentication):
         except Exception as e:
             print("Erreur d'introspection SSO:", e)
 
-        raise AuthenticationFailed("Token invalide ou expiré")
+        raise AuthenticationFailed("Invalid or expired token")
 
 
 # ---------------------------------------------------------------------------
@@ -137,7 +137,7 @@ def can_edit_course(user, course):
 
 def ensure_can_edit_course(user, course):
     if not can_edit_course(user, course):
-        raise PermissionDenied("Vous ne pouvez modifier que vos propres cours.")
+        raise PermissionDenied("You can only edit your own courses.")
 
 
 class CanManageCourses(BasePermission):
@@ -146,7 +146,7 @@ class CanManageCourses(BasePermission):
     - Création : instructeur ou administrateur.
     - Modification / suppression : administrateur, ou instructeur propriétaire du cours.
     """
-    message = "Action réservée aux instructeurs (sur leurs cours) et aux administrateurs."
+    message = "Only instructors (on their own courses) and administrators can do this."
 
     def has_permission(self, request, view):
         if request.method in permissions.SAFE_METHODS:
@@ -175,10 +175,10 @@ def can_edit_lab(user, lab):
 
 def ensure_can_edit_lab(user, lab):
     if not can_edit_lab(user, lab):
-        raise PermissionDenied("Vous ne pouvez modifier que vos propres labs.")
+        raise PermissionDenied("You can only edit your own labs.")
 
 
 def ensure_can_manage_labs(user):
     """Création / liste de gestion : instructeur ou administrateur."""
     if not (user and user.is_authenticated and getattr(user, 'is_instructor', False)):
-        raise PermissionDenied("Réservé aux instructeurs et aux administrateurs.")
+        raise PermissionDenied("Restricted to instructors and administrators.")

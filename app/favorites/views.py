@@ -34,7 +34,7 @@ class FavoriteListView(APIView):
         data.is_valid(raise_exception=True)
         course = Course.objects.filter(id=data.validated_data['course_id'], status='published').first()
         if course is None:
-            return Response({'detail': 'Cours introuvable.'}, status=status.HTTP_404_NOT_FOUND)
+            return Response({'detail': 'Course not found.'}, status=status.HTTP_404_NOT_FOUND)
         favorite, created = Favorite.objects.get_or_create(user_id=str(request.user.id), course=course)
         return Response(
             FavoriteSerializer(favorite).data,

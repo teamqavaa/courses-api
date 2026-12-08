@@ -43,7 +43,7 @@ class CourseLearningPointCreateUpdateSerializer(serializers.ModelSerializer):
         if not self.instance and course and order:
             if CourseLearningPoint.objects.filter(course=course, order=order).exists():
                 raise serializers.ValidationError({
-                    "order": f"Un point d'apprentissage avec l'ordre {order} existe déjà pour ce cours."
+                    "order": f"A learning point with order {order} already exists for this course."
                 })
 
         return attrs

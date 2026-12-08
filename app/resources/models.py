@@ -126,11 +126,11 @@ class Resource(models.Model):
         """Validation métiers pour garantir l'intégrité de la ressource."""
         # 1. Vérifier qu'au moins une relation existe
         if not any([self.course_id, self.module_id, self.lesson_id]):
-            raise ValidationError("Une ressource doit être rattachée à un Cours, un Module ou une Leçon.")
+            raise ValidationError("A resource must be attached to a course, a module or a lesson.")
 
         # 2. Vérifier qu'un fichier OU une URL externe est fourni
         if not self.file and not self.external_url:
-            raise ValidationError("Vous devez fournir un fichier téléchargeable ou une URL externe.")
+            raise ValidationError("You must provide a downloadable file or an external URL.")
 
     def save(self, *args, **kwargs):
         self.clean()

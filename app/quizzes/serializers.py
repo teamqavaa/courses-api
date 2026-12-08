@@ -165,10 +165,10 @@ class QuestionManageSerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError({'choices': "Au moins 2 choix, dont au moins 1 correct."})
         elif kind == Question.Type.SHORT:
             if not correct:
-                raise serializers.ValidationError({'choices': "Indiquez au moins une réponse acceptée (is_correct)."})
+                raise serializers.ValidationError({'choices': "Provide at least one accepted answer (is_correct)."})
         elif kind == Question.Type.CODE:
             if not attrs.get('language'):
-                raise serializers.ValidationError({'language': "Langage requis pour une question de code."})
+                raise serializers.ValidationError({'language': "A language is required for a code question."})
             tests = attrs.get('tests')
             valid = isinstance(tests, list) and all(
                 isinstance(test, dict) and 'expected' in test for test in tests or []

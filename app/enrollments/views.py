@@ -51,7 +51,7 @@ class EnrollmentViewSet(mixins.ListModelMixin,
         lesson = course_lessons(enrollment.course).filter(id=data.validated_data['lesson_id']).first()
         if lesson is None:
             return Response(
-                {'detail': "Cette leçon n'appartient pas à ce cours."},
+                {'detail': "This lesson does not belong to this course."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 

@@ -92,7 +92,7 @@ def attempt_submit(request, pk):
     try:
         attempt = submit_attempt(attempt.pk, _user_id(request), payload.validated_data['answers'])
     except AlreadySubmitted:
-        return Response({'detail': "Cette tentative a déjà été soumise."}, status=status.HTTP_409_CONFLICT)
+        return Response({'detail': "This attempt has already been submitted."}, status=status.HTTP_409_CONFLICT)
     return Response(QuizAttemptSerializer(attempt).data)
 
 
@@ -102,7 +102,7 @@ def attempt_submit(request, pk):
 
 def _ensure_manager(user):
     if not can_manage_quizzes(user):
-        raise PermissionDenied("Réservé aux instructeurs et aux administrateurs.")
+        raise PermissionDenied("Restricted to instructors and administrators.")
 
 
 def _managed_quizzes(user):
@@ -154,7 +154,7 @@ def quiz_manage_detail(request, pk):
         others = quiz.attempts.exclude(user_id=_user_id(request)).exists()
         if others and not request.user.is_admin:
             return Response(
-                {'detail': "Des apprenants ont passé ce quiz : il ne peut pas être supprimé."},
+                {'detail': "Learners have taken this quiz: it cannot be deleted."},
                 status=status.HTTP_409_CONFLICT,
             )
         quiz.delete()

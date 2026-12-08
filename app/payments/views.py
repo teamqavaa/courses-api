@@ -78,7 +78,7 @@ class PaymentViewSet(viewsets.ReadOnlyModelViewSet):
         user_id, _, _ = self._get_user_info_from_request(request)
 
         if not user_id:
-            return Response({"detail": "Utilisateur non authentifié ou token invalide."}, status=status.HTTP_401_UNAUTHORIZED)
+            return Response({"detail": "User not authenticated or invalid token."}, status=status.HTTP_401_UNAUTHORIZED)
 
         serializer = InitiatePaymentSerializer(
             data=request.data,

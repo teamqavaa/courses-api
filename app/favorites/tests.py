@@ -86,3 +86,9 @@ class FavoriteApiTests(TestCase):
     def test_favori_de_l_utilisateur_du_token(self, _):
         self.add(self.course.id)
         self.assertEqual(Favorite.objects.get().user_id, USER_ID)
+
+    def test_messages_en_anglais(self, _):
+        # Interface en anglais : messages de l'API et messages par défaut de DRF aussi
+        self.assertEqual(self.add(uuid.uuid4()).data['detail'], 'Course not found.')
+        res = self.client.post(URL, {}, format='json')
+        self.assertEqual(res.data['course_id'], ['This field is required.'])

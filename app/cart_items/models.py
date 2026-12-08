@@ -69,11 +69,11 @@ class CartItem(models.Model):
 
         # Validation 1 : Vérifier si l'utilisateur a déjà un accès actif au cours
         if Enrollment.objects.filter(user_id=self.cart.user_id, course=self.course, status='active').exists():
-            raise ValidationError("Vous êtes déjà inscrit à ce cours.")
+            raise ValidationError("You are already enrolled in this course.")
 
         # Validation 2 : Vérifier si le cours est accessible/publié
         if hasattr(self.course, 'status') and self.course.status != 'published':
-            raise ValidationError("Ce cours n'est pas disponible à l'achat.")
+            raise ValidationError("This course is not available for purchase.")
 
     def save(self, *args, **kwargs):
         # Exécute la méthode clean() automatiquement à la sauvegarde
