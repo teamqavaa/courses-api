@@ -99,3 +99,18 @@ class SeedCourseQuizzesTests(TestCase):
         self.assertEqual(lesson.quiz_id, quiz.id)
         self.assertEqual(quiz.attempts.count(), 1)
         self.assertEqual(quiz.questions.get(order=1).statement, 'Énoncé modifié')
+
+
+class SeedCourseThumbnailTests(TestCase):
+    # Photo Unsplash supprimée (404) : l'image était cassée sur /career-tracks.
+    PHOTO_SUPPRIMEE = 'photo-1618401471353-b98aedd04e11'
+
+    def test_le_seed_remplace_une_miniature_supprimee_en_base(self):
+        run_seed()
+        course = Course.objects.get(slug='advanced-devops-docker-pipeline-mastery')
+        Course.objects.filter(pk=course.pk).update(
+            thumbnail=f'https://images.unsplash.com/{self.PHOTO_SUPPRIMEE}'
+        )
+        run_seed()
+        for thumbnail in Course.objects.values_list('thumbnail', flat=True):
+            self.assertNotIn(self.PHOTO_SUPPRIMEE, thumbnail or '')
