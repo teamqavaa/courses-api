@@ -57,6 +57,7 @@ INSTALLED_APPS = [
     'enrollments',
     'lab',
     'quizzes',
+    'favorites',
 ]
 
 MIDDLEWARE = [
