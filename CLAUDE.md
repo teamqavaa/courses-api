@@ -176,6 +176,12 @@ un lab **ne** dé-marque **pas** la leçon. Effet de bord connu : la leçon marq
 (reprise) de l'inscription, puisque celle-ci est la dernière `LessonProgress` modifiée.
 Tests : `enrollments/tests_activity.py`.
 
+## Langue
+
+Messages renvoyés aux utilisateurs (`detail`, validations, permissions) **en anglais**, comme l'interface de
+contents-lab ; `LANGUAGE_CODE = 'en-us'` (messages par défaut de Django/DRF en anglais). Commentaires et logs en français.
+`contents-lab/components/courses/AddToCartButton.tsx` reconnaît « already enrolled » / « already in your cart ».
+
 ## Commandes
 
 ```bash

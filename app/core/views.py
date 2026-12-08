@@ -13,7 +13,7 @@ class SSOCallbackView(APIView):
         redirect_uri = request.data.get('redirect_uri')
 
         if not code or not redirect_uri:
-            return Response({'error': 'Le code et redirect_uri sont requis'}, status=400)
+            return Response({'error': 'code and redirect_uri are required'}, status=400)
 
         # 1. Échanger le code contre les identifiants SSO
         token_response = requests.post(
@@ -28,7 +28,7 @@ class SSOCallbackView(APIView):
         )
 
         if token_response.status_code != 200:
-            return Response({'error': 'Code invalide ou expiré'}, status=400)
+            return Response({'error': 'Invalid or expired code'}, status=400)
 
         access_token = token_response.json().get('access_token')
 
@@ -39,7 +39,7 @@ class SSOCallbackView(APIView):
         )
 
         if user_info_resp.status_code != 200:
-            return Response({'error': 'Impossible de récupérer les informations utilisateur SSO'}, status=400)
+            return Response({'error': 'Unable to fetch the SSO user information'}, status=400)
 
         user_data = user_info_resp.json()
 

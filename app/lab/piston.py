@@ -33,7 +33,7 @@ def run_code(language, code, stdin='', timeout=None):
     """
     runtime = RUNTIMES.get(language)
     if runtime is None:
-        raise PistonError(f"Langage non pris en charge : {language}")
+        raise PistonError(f"Unsupported language: {language}")
 
     payload = {
         'language': language,
@@ -46,14 +46,14 @@ def run_code(language, code, stdin='', timeout=None):
     try:
         response = requests.post(f'{_piston_url()}/api/v2/execute', json=payload, timeout=http_timeout)
     except requests.RequestException as error:
-        raise PistonError("Service d'exécution de code injoignable.") from error
+        raise PistonError("Code execution service is unreachable.") from error
 
     if response.status_code >= 400:
-        raise PistonError(f"Le service d'exécution a répondu {response.status_code}.")
+        raise PistonError(f"Code execution service responded {response.status_code}.")
     try:
         data = response.json()
     except ValueError as error:
-        raise PistonError("Réponse inattendue du service d'exécution.") from error
+        raise PistonError("Unexpected response from the code execution service.") from error
 
     # Erreur de compilation (TypeScript) : pas d'exécution
     compile_step = data.get('compile') or {}

@@ -38,7 +38,7 @@ def skill_detail(request, slug):
             'labs',
         ).get(slug=slug, is_active=True)
     except Skill.DoesNotExist:
-        raise Http404('Compétence introuvable.')
+        raise Http404('Skill not found.')
     return Response(SkillDetailSerializer(skill).data)
 
 

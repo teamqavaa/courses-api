@@ -47,7 +47,7 @@ class PaymentProviderViewSet(viewsets.ModelViewSet):
         user_id, is_admin = self._get_user_info_from_request(request)
         if not is_admin:
             return Response(
-                {"detail": "Action réservée aux administrateurs."},
+                {"detail": "Restricted to administrators."},
                 status=status.HTTP_403_FORBIDDEN
             )
 
@@ -61,7 +61,7 @@ class PaymentProviderViewSet(viewsets.ModelViewSet):
         _, is_admin = self._get_user_info_from_request(request)
         if not is_admin:
             return Response(
-                {"detail": "Action réservée aux administrateurs."},
+                {"detail": "Restricted to administrators."},
                 status=status.HTTP_403_FORBIDDEN
             )
         return super().update(request, *args, **kwargs)
@@ -70,7 +70,7 @@ class PaymentProviderViewSet(viewsets.ModelViewSet):
         _, is_admin = self._get_user_info_from_request(request)
         if not is_admin:
             return Response(
-                {"detail": "Action réservée aux administrateurs."},
+                {"detail": "Restricted to administrators."},
                 status=status.HTTP_403_FORBIDDEN
             )
         return super().destroy(request, *args, **kwargs)

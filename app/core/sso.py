@@ -52,7 +52,7 @@ def decode_sso_request(request):
     try:
         return verify_sso_token(token)
     except jwt.PyJWTError:
-        raise exceptions.AuthenticationFailed("Access token invalide ou expiré.")
+        raise exceptions.AuthenticationFailed("Invalid or expired access token.")
 
 
 class SSOUser:

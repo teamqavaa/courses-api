@@ -91,7 +91,7 @@ class Payment(models.Model):
     def clean(self):
         """Vérifie que le prestataire choisi est bien actif au moment de la création."""
         if self.provider_id and not self.provider.is_active:
-            raise ValidationError(f"Le prestataire {self.provider.name} est actuellement désactivé.")
+            raise ValidationError(f"Payment provider {self.provider.name} is currently disabled.")
 
     def save(self, *args, **kwargs):
         self.full_clean()

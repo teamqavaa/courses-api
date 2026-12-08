@@ -79,7 +79,7 @@ class CourseViewSet(viewsets.ModelViewSet):
 
     def _check_status_allowed(self, new_status):
         if new_status and new_status not in INSTRUCTOR_STATUSES and not self.request.user.is_admin:
-            raise PermissionDenied("Seul un administrateur peut publier un cours.")
+            raise PermissionDenied("Only an administrator can publish a course.")
 
     def perform_create(self, serializer):
         self._check_status_allowed(serializer.validated_data.get('status'))
@@ -100,8 +100,8 @@ class CourseViewSet(viewsets.ModelViewSet):
             course.delete()
         except ProtectedError:
             return Response(
-                {"detail": "Ce cours a déjà été commandé : il ne peut pas être supprimé. "
-                           "Passez-le en brouillon pour le retirer du catalogue."},
+                {"detail": "This course has already been ordered: it cannot be deleted. "
+                           "Set it back to draft to remove it from the catalog."},
                 status=status.HTTP_409_CONFLICT,
             )
         return Response(status=status.HTTP_204_NO_CONTENT)
@@ -121,7 +121,7 @@ class CourseViewSet(viewsets.ModelViewSet):
         """
         user = request.user
         if not user.is_instructor:
-            raise PermissionDenied("Réservé aux instructeurs et aux administrateurs.")
+            raise PermissionDenied("Restricted to instructors and administrators.")
 
         queryset = Course.objects.select_related('category').prefetch_related('modules__lessons')
         if not user.is_admin:

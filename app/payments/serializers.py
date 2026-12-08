@@ -50,13 +50,13 @@ class InitiatePaymentSerializer(serializers.Serializer):
         try:
             order = Order.objects.get(id=value, user_id=user_id)
         except Order.DoesNotExist:
-            raise serializers.ValidationError("Commande introuvable ou ne vous appartient pas.")
+            raise serializers.ValidationError("Order not found or does not belong to you.")
 
         if order.status == Order.OrderStatus.PAID:
-            raise serializers.ValidationError("Cette commande a déjà été payée.")
+            raise serializers.ValidationError("This order has already been paid.")
 
         if order.status == Order.OrderStatus.CANCELLED:
-            raise serializers.ValidationError("Impossible de payer une commande annulée.")
+            raise serializers.ValidationError("A cancelled order cannot be paid.")
 
         return value
 
@@ -64,9 +64,9 @@ class InitiatePaymentSerializer(serializers.Serializer):
         try:
             provider = PaymentProvider.objects.get(code=value.upper())
         except PaymentProvider.DoesNotExist:
-            raise serializers.ValidationError("Prestataire de paiement introuvable.")
+            raise serializers.ValidationError("Payment provider not found.")
 
         if not provider.is_active:
-            raise serializers.ValidationError("Ce moyen de paiement est actuellement indisponible.")
+            raise serializers.ValidationError("This payment method is currently unavailable.")
 
         return value.upper()

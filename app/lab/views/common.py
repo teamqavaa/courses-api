@@ -9,7 +9,7 @@ from lab.models import Lab
 def get_user_id(request):
     user_id = str(getattr(request.user, 'id', '') or '').strip()
     if not user_id:
-        raise AuthenticationFailed('Le token SSO ne contient pas de champ sub.')
+        raise AuthenticationFailed('The SSO token has no sub claim.')
     return user_id
 
 
@@ -39,4 +39,4 @@ def get_lab(lab_ref, user=None):
     try:
         return queryset.get(pk=reference)
     except (Lab.DoesNotExist, ValidationError, ValueError):
-        raise Http404('Lab introuvable.')
+        raise Http404('Lab not found.')

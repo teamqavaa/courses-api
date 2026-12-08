@@ -24,7 +24,7 @@ class CheckoutService:
         cart_items = list(cart.items.select_related('course').all())
 
         if not cart_items:
-            raise ValidationError("Impossible de créer une commande à partir d'un panier vide.")
+            raise ValidationError("Cannot create an order from an empty cart.")
 
         user_id = cart.user_id
         discount = cart.discount

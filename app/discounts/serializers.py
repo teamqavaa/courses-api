@@ -49,7 +49,7 @@ class DiscountSerializer(serializers.ModelSerializer):
 
         if valid_from and valid_to and valid_from >= valid_to:
             raise serializers.ValidationError({
-                "valid_to": "La date de fin ('valid_to') doit être postérieure à la date de début ('valid_from')."
+                "valid_to": "The end date ('valid_to') must be after the start date ('valid_from')."
             })
 
         return attrs

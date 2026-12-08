@@ -55,7 +55,7 @@ class VideoViewSet(viewsets.ModelViewSet):
             return Response(serializer.data, status=status.HTTP_200_OK)
         except Video.DoesNotExist:
             return Response(
-                {"detail": "Aucune vidéo associée à cette leçon."},
+                {"detail": "No video is attached to this lesson."},
                 status=status.HTTP_404_NOT_FOUND
             )
 

@@ -65,9 +65,9 @@ class ResourceCreateUpdateSerializer(serializers.ModelSerializer):
         external_url = attrs.get('external_url') or getattr(self.instance, 'external_url', None)
 
         if not any([course, module, lesson]):
-            raise serializers.ValidationError("Rattachez la ressource à un cours, un module ou une leçon.")
+            raise serializers.ValidationError("Attach the resource to a course, a module or a lesson.")
 
         if not file and not external_url:
-            raise serializers.ValidationError("Fournissez un fichier ou un lien externe.")
+            raise serializers.ValidationError("Provide a file or an external link.")
 
         return attrs

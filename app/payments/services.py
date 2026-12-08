@@ -29,12 +29,12 @@ class PaymentService:
         try:
             order = Order.objects.get(id=order_id)
         except Order.DoesNotExist:
-            raise ValidationError("La commande spécifiée est introuvable.")
+            raise ValidationError("The specified order was not found.")
 
         try:
             provider = PaymentProvider.objects.get(code=provider_code, is_active=True)
         except PaymentProvider.DoesNotExist:
-            raise ValidationError(f"Le prestataire de paiement '{provider_code}' est indisponible.")
+            raise ValidationError(f"Payment provider '{provider_code}' is unavailable.")
 
         # 1. Créer la tentative de paiement en base de données (Statut PENDING)
         payment = Payment.objects.create(
@@ -216,7 +216,7 @@ class PaymentService:
                 'client_secret': f"https://api.ignite.com/pay/checkout_{payment.id}"
             }
         else:
-            raise NotImplementedError(f"Le prestataire {provider_code} n'est pas encore implémenté.")
+            raise NotImplementedError(f"Payment provider {provider_code} is not implemented yet.")
 
     @classmethod
     def _verify_and_parse_webhook(cls, provider_code: str, request) -> tuple[dict, bool]:

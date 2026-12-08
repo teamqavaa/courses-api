@@ -11,5 +11,5 @@ def get_user_sub_from_request(request):
     """
     user_sub = decode_sso_request(request).get('sub')
     if not user_sub:
-        raise AuthenticationFailed("Le champ 'sub' est absent du token.")
+        raise AuthenticationFailed("The 'sub' claim is missing from the token.")
     return str(user_sub)

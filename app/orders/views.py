@@ -65,15 +65,15 @@ class OrderViewSet(viewsets.ReadOnlyModelViewSet):
         user_id, user_email, user_role = self._get_user_info_from_request(request)
 
         if not user_id:
-            return Response({"detail": "Utilisateur non authentifié ou token invalide."}, status=status.HTTP_401_UNAUTHORIZED)
+            return Response({"detail": "User not authenticated or invalid token."}, status=status.HTTP_401_UNAUTHORIZED)
 
         try:
             cart = Cart.objects.get(user_id=user_id)
         except Cart.DoesNotExist:
-            return Response({"detail": "Panier non trouvé."}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"detail": "Cart not found."}, status=status.HTTP_404_NOT_FOUND)
 
         if not cart.items.exists():
-            return Response({"detail": "Votre panier est vide."}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"detail": "Your cart is empty."}, status=status.HTTP_400_BAD_REQUEST)
 
         order = CheckoutService.create_order_from_cart(cart)
 

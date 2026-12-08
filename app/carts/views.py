@@ -47,7 +47,7 @@ class CartViewSet(viewsets.GenericViewSet):
 
         if not course_id:
             return Response(
-                {"detail": "Le champ 'course_id' est requis."},
+                {"detail": "The 'course_id' field is required."},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
@@ -55,7 +55,7 @@ class CartViewSet(viewsets.GenericViewSet):
             course = Course.objects.get(id=course_id)
         except Course.DoesNotExist:
             return Response(
-                {"detail": "Ce cours n'existe pas."},
+                {"detail": "This course does not exist."},
                 status=status.HTTP_404_NOT_FOUND
             )
 
@@ -63,7 +63,7 @@ class CartViewSet(viewsets.GenericViewSet):
 
         if CartItem.objects.filter(cart=cart, course=course).exists():
             return Response(
-                {"detail": "Ce cours est déjà dans votre panier."},
+                {"detail": "This course is already in your cart."},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
@@ -77,7 +77,7 @@ class CartViewSet(viewsets.GenericViewSet):
             )
 
         return Response(
-            {"detail": "Cours ajouté au panier avec succès."},
+            {"detail": "Course added to cart."},
             status=status.HTTP_201_CREATED
         )
 
@@ -92,7 +92,7 @@ class CartViewSet(viewsets.GenericViewSet):
 
         if not course_id:
             return Response(
-                {"detail": "Le champ 'course_id' est requis."},
+                {"detail": "The 'course_id' field is required."},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
@@ -102,11 +102,11 @@ class CartViewSet(viewsets.GenericViewSet):
             cart_item = CartItem.objects.get(cart=cart, course_id=course_id)
             cart_item.delete()
             return Response(
-                {"detail": "Le cours a été retiré du panier."},
+                {"detail": "Course removed from cart."},
                 status=status.HTTP_200_OK
             )
         except CartItem.DoesNotExist:
             return Response(
-                {"detail": "Ce cours ne se trouve pas dans votre panier."},
+                {"detail": "This course is not in your cart."},
                 status=status.HTTP_404_NOT_FOUND
             )

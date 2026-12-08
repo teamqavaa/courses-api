@@ -62,7 +62,7 @@ class CourseOutcomeCreateUpdateSerializer(serializers.ModelSerializer):
         if not self.instance and course and order:
             if CourseOutcome.objects.filter(course=course, order=order).exists():
                 raise serializers.ValidationError({
-                    "order": f"Un objectif avec l'ordre {order} existe déjà pour ce cours."
+                    "order": f"An outcome with order {order} already exists for this course."
                 })
 
         return attrs

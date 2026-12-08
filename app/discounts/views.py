@@ -56,13 +56,13 @@ class DiscountViewSet(viewsets.ModelViewSet):
             discount = Discount.objects.select_related('course').get(code=code)
         except Discount.DoesNotExist:
             return Response(
-                {"detail": "Code promo invalide."},
+                {"detail": "Invalid promo code."},
                 status=status.HTTP_404_NOT_FOUND
             )
 
         if not discount.is_valid:
             return Response(
-                {"detail": "Ce code promo a expiré ou n'est plus disponible."},
+                {"detail": "This promo code has expired or is no longer available."},
                 status=status.HTTP_400_BAD_REQUEST
             )
 

@@ -92,9 +92,9 @@ class LessonCreateUpdateSerializer(serializers.ModelSerializer):
         lab = attrs['lab'] if 'lab' in attrs else getattr(self.instance, 'lab', None)
         if lesson_type == Lesson.LessonType.LAB:
             if lab is None:
-                raise serializers.ValidationError({"lab": "Une leçon de type LAB doit être rattachée à un lab."})
+                raise serializers.ValidationError({"lab": "A LAB lesson must be linked to a lab."})
             if 'lab' in attrs and lab.status != Lab.Status.PUBLISHED:
-                raise serializers.ValidationError({"lab": "Seul un lab publié peut être rattaché à une leçon."})
+                raise serializers.ValidationError({"lab": "Only a published lab can be linked to a lesson."})
         elif lab is not None:
             attrs['lab'] = None
 
@@ -108,9 +108,9 @@ class LessonCreateUpdateSerializer(serializers.ModelSerializer):
             from quizzes.permissions import can_edit_quiz
             request = self.context.get('request')
             if request is not None and not can_edit_quiz(request.user, quiz):
-                raise serializers.ValidationError({"quiz": "Vous ne pouvez rattacher que vos propres quiz."})
+                raise serializers.ValidationError({"quiz": "You can only link your own quizzes."})
             used = Lesson.objects.filter(quiz=quiz).exclude(pk=getattr(self.instance, 'pk', None))
             if used.exists():
-                raise serializers.ValidationError({"quiz": "Ce quiz est déjà rattaché à une autre leçon."})
+                raise serializers.ValidationError({"quiz": "This quiz is already linked to another lesson."})
 
         return attrs

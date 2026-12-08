@@ -28,7 +28,7 @@ INSTRUCTOR_STATUSES = {Lab.Status.DRAFT, Lab.Status.REVIEW}
 
 def _check_status_allowed(user, new_status):
     if new_status and new_status not in INSTRUCTOR_STATUSES and not user.is_admin:
-        raise PermissionDenied("Seul un administrateur peut publier un lab.")
+        raise PermissionDenied("Only an administrator can publish a lab.")
 
 
 def _manage_data(lab):
@@ -98,14 +98,14 @@ def lab_detail(request, lab_ref):
         started = LabSession.objects.filter(lab=lab).exclude(user_id=str(request.user.id)).exists()
         if started and not request.user.is_admin:
             return Response(
-                {'detail': "Des apprenants ont commencé ce lab : il ne peut pas être supprimé. "
-                           "Passez-le en brouillon pour le retirer du catalogue."},
+                {'detail': "Learners have started this lab: it cannot be deleted. "
+                           "Set it back to draft to remove it from the catalog."},
                 status=status.HTTP_409_CONFLICT,
             )
         # Lab utilisé par une leçon de cours (Lesson.lab, on_delete=PROTECT) : 409 plutôt qu'une 500
         if lab.lessons.exists():
             return Response(
-                {'detail': "Ce lab est utilisé par une leçon de cours : retirez-le du programme avant de le supprimer."},
+                {'detail': "This lab is used by a course lesson: remove it from the curriculum before deleting it."},
                 status=status.HTTP_409_CONFLICT,
             )
         lab.delete()
