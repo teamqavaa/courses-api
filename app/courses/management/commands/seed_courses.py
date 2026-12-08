@@ -143,7 +143,7 @@ class Command(BaseCommand):
                 "status": "published",
                 "price": Decimal("249.99"),
                 "discount_price": Decimal("129.99"),
-                "thumbnail": "https://images.unsplash.com/photo-1618401471353-b98aedd04e11",
+                "thumbnail": "https://images.unsplash.com/photo-1605745341112-85968b19335b",
                 "promo_video_url": "https://www.youtube.com/watch?v=zu_lcO7Yueo",
                 "average_rating": Decimal("4.9"),
                 "total_students": 850,
