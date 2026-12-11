@@ -9,6 +9,7 @@ from payments.models import Payment, PaymentProvider
 from enrollments.models import Enrollment
 from carts.models import Cart
 from core.signals import enrollments_created
+from enrollments.emails import send_enrollment_confirmation
 
 logger = logging.getLogger(__name__)
 
@@ -162,6 +163,9 @@ class PaymentService:
             logger.info(f"{len(enrollments_to_create)} inscriptions créées pour l'utilisateur ID {user_id}")
             # bulk_create n'émet pas post_save : rattrapage des labs déjà réussis (enrollments/receivers.py)
             enrollments_created.send(sender=Enrollment, enrollments=enrollments_to_create)
+            # Email de confirmation une fois la transaction validée (jamais pour un paiement annulé)
+            courses = [enrollment.course for enrollment in enrollments_to_create]
+            transaction.on_commit(lambda: send_enrollment_confirmation(order, courses))
 
         # 4. Vider le panier de l'utilisateur suite au paiement validé
         try:

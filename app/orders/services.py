@@ -12,12 +12,12 @@ class CheckoutService:
 
     @classmethod
     @transaction.atomic
-    def create_order_from_cart(cls, cart: Cart) -> Order:
+    def create_order_from_cart(cls, cart: Cart, user_email: str = None, user_role: str = None) -> Order:
         """
         Transforme un Panier en Commande :
         1. Vérifie la validité du panier.
         2. Calcule les prix nets par cours (avec gestion des réductions).
-        3. Crée l'Order en statut PENDING.
+        3. Crée l'Order en statut PENDING (avec l'email et le rôle du token, pour l'email de confirmation).
         4. Crée les OrderItem en figant les prix payés (Snapshot).
         5. Incrémente l'utilisation du coupon si présent.
         """
@@ -63,6 +63,8 @@ class CheckoutService:
 
         order = Order.objects.create(
             user_id=user_id,
+            user_email=user_email or None,
+            user_role=user_role or None,
             total_amount=total_amount,
             discount=valid_discount,
             discount_amount=discount_amount,
