@@ -155,8 +155,10 @@ depuis le token (`CheckoutService.create_order_from_cart(cart, user_email, user_
 journalisé, paiement et inscriptions conservés.
 
 Configuration (comme le SSO) : `EMAIL_HOST`, `EMAIL_PORT` (587), `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`,
-`EMAIL_USE_SSL`/`EMAIL_USE_TLS`, `DEFAULT_FROM_EMAIL` — secrets GitHub passés par `deploy.yml` ; sans `EMAIL_HOST`,
-backend console. `FRONTEND_URL` (défaut `https://learn2ignite.com`). Tests : `enrollments/tests_emails.py`.
+`DEFAULT_FROM_EMAIL` — secrets GitHub (Brevo) passés par `deploy.yml` ; `EMAIL_USE_SSL`/`EMAIL_USE_TLS` sont lus par
+`settings.py` mais pas encore transmis (port 587 STARTTLS) ; sans `EMAIL_HOST`, backend console.
+`FRONTEND_URL` (défaut `https://learn2ignite.com`). Tests : `enrollments/tests_emails.py`.
+Procédure complète (valeurs Brevo, secrets, vérification, dépannage) : [README](README.md#email).
 
 ## Favoris (`favorites/`)
 
