@@ -38,11 +38,11 @@ class PaymentSerializer(serializers.ModelSerializer):
 class InitiatePaymentSerializer(serializers.Serializer):
     order_id = serializers.UUIDField(
         required=True,
-        help_text="UUID de la commande (Order) à payer"
+        help_text="UUID of the order to pay"
     )
     provider_code = serializers.CharField(
         required=True,
-        help_text="Code du prestataire sélectionné (ex: QAVAA, IGNITE)"
+        help_text="Code of the selected provider (e.g. QAVAA, IGNITE)"
     )
 
     def validate_order_id(self, value):

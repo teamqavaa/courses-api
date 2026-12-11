@@ -19,24 +19,24 @@ class CourseHighlight(models.Model):
         'courses.Course',
         on_delete=models.CASCADE,
         related_name='highlights',
-        verbose_name="Cours associé"
+        verbose_name="Course"
     )
     title = models.CharField(
         max_length=255,
-        verbose_name="Titre du point fort",
-        help_text="Ex: 'Certificat de réussite'"
+        verbose_name="Highlight title",
+        help_text="E.g. 'Certificate of completion'"
     )
     description = models.TextField(
         blank=True,
-        verbose_name="Description détaillée",
-        help_text="Ex: 'Délivré automatiquement à la fin de toutes les leçons'"
+        verbose_name="Detailed description",
+        help_text="E.g. 'Issued automatically after all lessons'"
     )
     icon = models.CharField(
         max_length=100,
         blank=True,
         null=True,
-        verbose_name="Icône FontAwesome / Lucide",
-        help_text="Nom de l'icône UI (ex: 'award', 'clock', 'infinity', 'shield-check')"
+        verbose_name="FontAwesome / Lucide icon",
+        help_text="UI icon name (e.g. 'award', 'clock', 'infinity', 'shield-check')"
     )
     order = models.PositiveIntegerField(
         default=1,
@@ -50,16 +50,16 @@ class CourseHighlight(models.Model):
     # --- Traçabilité ---
     created_at = models.DateTimeField(
         auto_now_add=True,
-        verbose_name="Date de création"
+        verbose_name="Created at"
     )
     updated_at = models.DateTimeField(
         auto_now=True,
-        verbose_name="Dernière modification"
+        verbose_name="Last updated"
     )
 
     class Meta:
-        verbose_name = "Point fort du cours"
-        verbose_name_plural = "Points forts du cours"
+        verbose_name = "Course highlight"
+        verbose_name_plural = "Course highlights"
         ordering = ['order', 'created_at']
         constraints = [
             models.UniqueConstraint(

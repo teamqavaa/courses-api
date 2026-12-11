@@ -11,10 +11,10 @@ class Lesson(models.Model):
     """
 
     class LessonType(models.TextChoices):
-        VIDEO = 'VIDEO', 'Vidéo'
+        VIDEO = 'VIDEO', 'Video'
         ARTICLE = 'ARTICLE', 'Article / Texte'
         DOCUMENT = 'DOCUMENT', 'Document (PDF, PPT...)'
-        QUIZ = 'QUIZ', 'Quiz / Évaluation'
+        QUIZ = 'QUIZ', 'Quiz / Assessment'
         # Leçon pratique : pointe vers un lab autonome (toujours visible dans /labs)
         LAB = 'LAB', 'Lab pratique'
 
@@ -32,7 +32,7 @@ class Lesson(models.Model):
     )
     title = models.CharField(
         max_length=255,
-        verbose_name="Titre de la leçon"
+        verbose_name="Lesson title"
     )
     slug = models.SlugField(
         max_length=255,
@@ -42,13 +42,13 @@ class Lesson(models.Model):
     )
     description = models.TextField(
         blank=True,
-        verbose_name="Description / Résumé de la leçon"
+        verbose_name="Lesson description / summary"
     )
     lesson_type = models.CharField(
         max_length=15,
         choices=LessonType.choices,
         default=LessonType.VIDEO,
-        verbose_name="Type de la leçon"
+        verbose_name="Lesson type"
     )
 
     # --- Contenu selon le type ---
@@ -56,7 +56,7 @@ class Lesson(models.Model):
         blank=True,
         default='',
         verbose_name="Contenu texte",
-        help_text="Corps d'une leçon ARTICLE / DOCUMENT (texte ou Markdown)"
+        help_text="Body of an ARTICLE / DOCUMENT lesson (text or Markdown)"
     )
     lab = models.ForeignKey(
         'lab.Lab',
@@ -65,7 +65,7 @@ class Lesson(models.Model):
         blank=True,
         related_name='lessons',
         verbose_name="Lab pratique",
-        help_text="Obligatoire pour une leçon LAB ; un lab utilisé ne peut pas être supprimé"
+        help_text="Required for a LAB lesson; a lab in use cannot be deleted"
     )
     quiz = models.OneToOneField(
         'quizzes.Quiz',
@@ -74,45 +74,45 @@ class Lesson(models.Model):
         blank=True,
         related_name='lesson',
         verbose_name="Quiz",
-        help_text="Quiz d'une leçon QUIZ (facultatif : les leçons QUIZ existantes n'en ont pas)"
+        help_text="Quiz of a QUIZ lesson (optional: existing QUIZ lessons have none)"
     )
 
     # --- Métadonnées & Organisation ---
     duration_in_minutes = models.PositiveIntegerField(
         default=0,
-        verbose_name="Durée estimée (minutes)"
+        verbose_name="Estimated duration (minutes)"
     )
     order = models.PositiveIntegerField(
         default=1,
         verbose_name="Ordre d'affichage",
-        help_text="Position de la leçon dans le module (1, 2, 3...)"
+        help_text="Position of the lesson in the module (1, 2, 3...)"
     )
 
     # --- Contrôle d'Accès ---
     is_preview = models.BooleanField(
         default=False,
-        verbose_name="Aperçu gratuit",
-        help_text="Permet de rendre cette leçon visionnable sans inscription"
+        verbose_name="Free preview",
+        help_text="Makes this lesson viewable without enrolling"
     )
     is_published = models.BooleanField(
         default=True,
-        verbose_name="Est publiée",
-        help_text="Masque la leçon aux étudiants si décoché"
+        verbose_name="Published",
+        help_text="Hides the lesson from students when unchecked"
     )
 
     # --- Traçabilité ---
     created_at = models.DateTimeField(
         auto_now_add=True,
-        verbose_name="Date de création"
+        verbose_name="Created at"
     )
     updated_at = models.DateTimeField(
         auto_now=True,
-        verbose_name="Dernière modification"
+        verbose_name="Last updated"
     )
 
     class Meta:
-        verbose_name = "Leçon"
-        verbose_name_plural = "Leçons"
+        verbose_name = "Lesson"
+        verbose_name_plural = "Lessons"
         ordering = ['order']
         constraints = [  # noqa: RUF012
             models.UniqueConstraint(
@@ -122,7 +122,7 @@ class Lesson(models.Model):
         ]
 
     def __str__(self):
-        return f"Leçon {self.order}: {self.title}"
+        return f"Lesson {self.order}: {self.title}"
 
     def clean(self):
         """Une leçon LAB doit pointer vers un lab."""

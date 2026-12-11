@@ -63,7 +63,7 @@ def start_attempt(request, pk):
 
     if quiz.max_attempts is not None and attempts.count() >= quiz.max_attempts:
         return Response(
-            {'detail': "Nombre maximum de tentatives atteint pour ce quiz."},
+            {'detail': "You have reached the maximum number of attempts for this quiz."},
             status=status.HTTP_403_FORBIDDEN,
         )
     attempt = QuizAttempt.objects.create(quiz=quiz, user_id=user_id)
@@ -115,7 +115,7 @@ def _managed_quizzes(user):
 
 @extend_schema(
     methods=['GET'],
-    parameters=[OpenApiParameter('search', str, description='Recherche dans le titre')],
+    parameters=[OpenApiParameter('search', str, description='Search in the title')],
     responses=QuizManageSerializer(many=True),
 )
 @extend_schema(methods=['POST'], request=QuizManageSerializer, responses={201: QuizManageSerializer})

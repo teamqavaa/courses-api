@@ -35,7 +35,7 @@ class Resource(models.Model):
         ARCHIVE = 'ARCHIVE', 'Archive (ZIP, RAR, TAR)'
         CODE = 'CODE', 'Fichier Code / projet (JS, PY, JSON...)'
         AUDIO = 'AUDIO', 'Fichier Audio (MP3, WAV)'
-        IMAGE = 'IMAGE', 'Image / Schéma (PNG, JPG, SVG)'
+        IMAGE = 'IMAGE', 'Image / diagram (PNG, JPG, SVG)'
         EXTERNAL_LINK = 'EXTERNAL_LINK', 'Lien externe (GitHub, Notion, Figma)'
 
     id = models.UUIDField(
@@ -52,7 +52,7 @@ class Resource(models.Model):
         related_name='resources',
         blank=True,
         null=True,
-        verbose_name="Cours associé"
+        verbose_name="Course"
     )
     module = models.ForeignKey(
         'modules.Module',
@@ -60,7 +60,7 @@ class Resource(models.Model):
         related_name='resources',
         blank=True,
         null=True,
-        verbose_name="Module associé"
+        verbose_name="Module"
     )
     lesson = models.ForeignKey(
         'lessons.Lesson',
@@ -68,13 +68,13 @@ class Resource(models.Model):
         related_name='resources',
         blank=True,
         null=True,
-        verbose_name="Leçon associée"
+        verbose_name="Lesson"
     )
 
     # --- Informations de la ressource ---
     title = models.CharField(
         max_length=255,
-        verbose_name="Titre du fichier / ressource"
+        verbose_name="File / resource title"
     )
     description = models.TextField(
         blank=True,
@@ -92,7 +92,7 @@ class Resource(models.Model):
         upload_to=resource_upload_path,
         blank=True,
         null=True,
-        verbose_name="Fichier téléchargeable"
+        verbose_name="Downloadable file"
     )
     external_url = models.URLField(
         max_length=500,
@@ -106,11 +106,11 @@ class Resource(models.Model):
     )
     is_preview_allowed = models.BooleanField(
         default=False,
-        verbose_name="Accessible en aperçu gratuit"
+        verbose_name="Available as a free preview"
     )
     is_published = models.BooleanField(
         default=True,
-        verbose_name="Est publiée"
+        verbose_name="Published"
     )
 
     # --- Traçabilité ---

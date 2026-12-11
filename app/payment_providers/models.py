@@ -18,12 +18,12 @@ class PaymentProvider(models.Model):
         null=True,
         blank=True,
         verbose_name="Created By User ID",
-        help_text="ID SSO de l'administrateur ayant créé ce prestataire"
+        help_text="SSO ID of the administrator who created this provider"
     )
     name = models.CharField(
         max_length=50,
         verbose_name="Provider Name",
-        help_text="Nom affiché au client (ex: Qavaa, Ignite)"
+        help_text="Name shown to customers (e.g. Qavaa, Ignite)"
     )
     code = models.CharField(
         max_length=30,
@@ -34,20 +34,20 @@ class PaymentProvider(models.Model):
     is_active = models.BooleanField(
         default=True,
         verbose_name="Is Active",
-        help_text="Active ou désactive ce moyen de paiement sur la plateforme"
+        help_text="Enables or disables this payment method on the platform"
     )
     logo = models.ImageField(
         upload_to='payment_providers/',
         null=True,
         blank=True,
         verbose_name="Logo",
-        help_text="Icône ou logo à afficher sur le checkout frontend"
+        help_text="Icon or logo shown at checkout"
     )
     config = models.JSONField(
         default=dict,
         blank=True,
         verbose_name="Provider Configuration",
-        help_text="Clés API ou paramètres spécifiques"
+        help_text="API keys or specific settings"
     )
     created_at = models.DateTimeField(
         auto_now_add=True,

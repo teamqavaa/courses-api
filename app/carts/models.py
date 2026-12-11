@@ -14,7 +14,7 @@ class Cart(models.Model):
         max_length=255,
         unique=True,
         db_index=True,
-        verbose_name="ID Utilisateur (sub)"
+        verbose_name="User ID (sub)"
     )
     discount = models.ForeignKey(
         'discounts.Discount',
@@ -22,24 +22,24 @@ class Cart(models.Model):
         null=True,
         blank=True,
         related_name='carts',
-        verbose_name="Code promo appliqué"
+        verbose_name="Applied promo code"
     )
     created_at = models.DateTimeField(
         auto_now_add=True,
-        verbose_name="Date de création"
+        verbose_name="Created at"
     )
     updated_at = models.DateTimeField(
         auto_now=True,
-        verbose_name="Dernière modification"
+        verbose_name="Last updated"
     )
 
     class Meta:
-        verbose_name = "Panier"
+        verbose_name = "Cart"
         verbose_name_plural = "Paniers"
         ordering = ['-created_at']
 
     def __str__(self):
-        return f"Panier de l'utilisateur {self.user_id}"
+        return f"Cart of user {self.user_id}"
 
     @property
     def items_count(self) -> int:

@@ -17,11 +17,11 @@ class Module(models.Model):
         'courses.Course',
         on_delete=models.CASCADE,
         related_name='modules',
-        verbose_name="Cours associé"
+        verbose_name="Course"
     )
     title = models.CharField(
         max_length=255,
-        verbose_name="Titre du module"
+        verbose_name="Module title"
     )
     slug = models.SlugField(
         max_length=255,
@@ -31,30 +31,30 @@ class Module(models.Model):
     )
     description = models.TextField(
         blank=True,
-        verbose_name="Description / Objectifs pédagogiques"
+        verbose_name="Description / learning objectives"
     )
     order = models.PositiveIntegerField(
         default=1,
         verbose_name="Ordre d'affichage",
-        help_text="Position du module dans le cours (ex: 1, 2, 3...)"
+        help_text="Position of the module in the course (e.g. 1, 2, 3...)"
     )
     is_published = models.BooleanField(
         default=True,
-        verbose_name="Est publié",
-        help_text="Permet de masquer un module en cours de rédaction"
+        verbose_name="Published",
+        help_text="Hides a module that is still being written"
     )
     is_free = models.BooleanField(
         default=False,
-        verbose_name="Accès gratuit",
-        help_text="Si vrai, l'ensemble des leçons du module est accessible gratuitement"
+        verbose_name="Free access",
+        help_text="If true, every lesson of the module is free to access"
     )
     created_at = models.DateTimeField(
         auto_now_add=True,
-        verbose_name="Date de création"
+        verbose_name="Created at"
     )
     updated_at = models.DateTimeField(
         auto_now=True,
-        verbose_name="Dernière modification"
+        verbose_name="Last updated"
     )
 
     class Meta:

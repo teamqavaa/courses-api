@@ -9,7 +9,7 @@ class VideoSerializer(serializers.ModelSerializer):
     """
     duration_in_minutes = serializers.SerializerMethodField(
         read_only=True,
-        help_text="Durée calculée en minutes"
+        help_text="Duration in minutes"
     )
 
     class Meta:
@@ -39,7 +39,7 @@ class VideoReadPublicSerializer(serializers.ModelSerializer):
     """
     duration_in_minutes = serializers.SerializerMethodField(
         read_only=True,
-        help_text="Durée calculée en minutes"
+        help_text="Duration in minutes"
     )
 
     class Meta:

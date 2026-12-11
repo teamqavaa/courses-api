@@ -42,25 +42,25 @@ class Course(models.Model):
     user_id = models.CharField(
         max_length=255,
         db_index=True,
-        verbose_name="ID Utilisateur (sub)"
+        verbose_name="User ID (sub)"
     )
     user_email = models.EmailField(
-        verbose_name="Email Utilisateur"
+        verbose_name="User email"
     )
     user_roles = models.JSONField(
         default=list,
-        verbose_name="Rôles Utilisateur"
+        verbose_name="User roles"
     )
 
     # Nom affiché du formateur, copié du claim "name" du token à la création du cours
-    instructor_name = models.CharField(max_length=255, blank=True, verbose_name="Nom du formateur")
+    instructor_name = models.CharField(max_length=255, blank=True, verbose_name="Instructor name")
 
     title = models.CharField(max_length=255)
     slug = models.SlugField(unique=True, blank=True)
     subtitle = models.CharField(max_length=255, blank=True)
     description = models.TextField()
 
-    prerequisites = models.TextField(blank=True, verbose_name="Prérequis")
+    prerequisites = models.TextField(blank=True, verbose_name="Prerequisites")
     target_audience = models.TextField(blank=True, verbose_name="Pour qui ?")
 
     language = models.CharField(max_length=50, choices=LANGUAGE_CHOICES, default="english")
@@ -102,8 +102,8 @@ class Course(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
-        verbose_name = "Cours"
-        verbose_name_plural = "Cours"
+        verbose_name = "Course"
+        verbose_name_plural = "Course"
 
     def save(self, *args, **kwargs):
         if not self.slug:

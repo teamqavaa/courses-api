@@ -67,7 +67,7 @@ class EnrollmentViewSet(mixins.ListModelMixin,
             'enrollment': DashboardEnrollmentSerializer(enrollment).data,
         })
 
-    @extend_schema(parameters=[OpenApiParameter('days', int, description="Nombre de jours (1-90, défaut 7)")])
+    @extend_schema(parameters=[OpenApiParameter('days', int, description="Number of days (1-90, default 7)")])
     @action(detail=False, methods=['get'], url_path='stats')
     def stats(self, request):
         try:

@@ -84,7 +84,7 @@ class LessonCreateUpdateSerializer(serializers.ModelSerializer):
 
             if queryset.exists():
                 raise serializers.ValidationError({
-                    "order": f"Une leçon avec l'ordre {order} existe déjà dans ce module."
+                    "order": f"A lesson with order {order} already exists in this module."
                 })
 
         # Leçon LAB : lab obligatoire et publié (sinon 404 pour les apprenants) ; autre type : lab retiré

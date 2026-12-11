@@ -48,7 +48,7 @@ def decode_sso_request(request):
     """Claims du token de la requête ; lève AuthenticationFailed si absent ou invalide."""
     token = get_token_from_request(request)
     if not token:
-        raise exceptions.AuthenticationFailed("Access token manquant.")
+        raise exceptions.AuthenticationFailed("Missing access token.")
     try:
         return verify_sso_token(token)
     except jwt.PyJWTError:

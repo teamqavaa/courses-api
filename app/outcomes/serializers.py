@@ -11,7 +11,7 @@ class CourseOutcomeDetailSerializer(serializers.ModelSerializer):
     category_display = serializers.CharField(
         source='get_category_display',
         read_only=True,
-        help_text="Libellé lisible de la catégorie"
+        help_text="Readable category label"
     )
 
     class Meta:

@@ -24,19 +24,19 @@ class Order(models.Model):
     user_id = models.CharField(
         max_length=255,
         db_index=True,
-        verbose_name="ID Utilisateur (sub)"
+        verbose_name="User ID (sub)"
     )
     user_email = models.EmailField(
         max_length=255,
         blank=True,
         null=True,
-        verbose_name="Email de l'utilisateur"
+        verbose_name="User email"
     )
     user_role = models.CharField(
         max_length=100,
         blank=True,
         null=True,
-        verbose_name="Rôle principal"
+        verbose_name="Main role"
     )
     status = models.CharField(
         max_length=20,
