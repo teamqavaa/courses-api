@@ -145,6 +145,19 @@ Endpoints (authentification SSO obligatoire, uniquement les inscriptions du `sub
 
 `GET /api/courses/my-enrollments/` (liste des cours inscrits, format catalogue) reste disponible.
 
+## Email de confirmation d'inscription (`enrollments/emails.py`)
+
+`PaymentService.fulfill_payment_success` envoie **un** email (anglais) listant les cours nouvellement inscrits,
+avec un lien `<FRONTEND_URL>/course/<slug>/learn` par cours, via `transaction.on_commit` (jamais si la transaction
+est annulée ; rien si aucune inscription nouvelle). Destinataire : `Order.user_email`, renseigné au checkout
+depuis le token (`CheckoutService.create_order_from_cart(cart, user_email, user_role)`) et complété à
+`POST /api/payments/initiate/` pour les anciennes commandes. Sans email : avertissement dans les logs. Échec SMTP :
+journalisé, paiement et inscriptions conservés.
+
+Configuration (comme le SSO) : `EMAIL_HOST`, `EMAIL_PORT` (587), `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`,
+`EMAIL_USE_SSL`/`EMAIL_USE_TLS`, `DEFAULT_FROM_EMAIL` — secrets GitHub passés par `deploy.yml` ; sans `EMAIL_HOST`,
+backend console. `FRONTEND_URL` (défaut `https://learn2ignite.com`). Tests : `enrollments/tests_emails.py`.
+
 ## Favoris (`favorites/`)
 
 Cœur des cartes de cours de contents-lab (`/courses`). Modèle `Favorite` (`user_id` = sub SSO, `course`,

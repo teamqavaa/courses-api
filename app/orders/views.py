@@ -75,7 +75,7 @@ class OrderViewSet(viewsets.ReadOnlyModelViewSet):
         if not cart.items.exists():
             return Response({"detail": "Your cart is empty."}, status=status.HTTP_400_BAD_REQUEST)
 
-        order = CheckoutService.create_order_from_cart(cart)
+        order = CheckoutService.create_order_from_cart(cart, user_email=user_email, user_role=user_role)
 
         serializer = self.get_serializer(order)
         return Response(serializer.data, status=status.HTTP_201_CREATED)

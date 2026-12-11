@@ -9,6 +9,8 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from orders.models import Order
+
 from .models import Payment, PaymentProvider
 from .serializers import (
     PaymentSerializer,
@@ -75,7 +77,7 @@ class PaymentViewSet(viewsets.ReadOnlyModelViewSet):
 
     @action(detail=False, methods=['post'], url_path='initiate')
     def initiate(self, request):
-        user_id, _, _ = self._get_user_info_from_request(request)
+        user_id, email, _ = self._get_user_info_from_request(request)
 
         if not user_id:
             return Response({"detail": "User not authenticated or invalid token."}, status=status.HTTP_401_UNAUTHORIZED)
@@ -85,6 +87,12 @@ class PaymentViewSet(viewsets.ReadOnlyModelViewSet):
             context={'request': request, 'user_id': user_id}
         )
         serializer.is_valid(raise_exception=True)
+
+        # Commandes créées avant l'enregistrement de l'email au checkout : complétées ici
+        if email:
+            Order.objects.filter(
+                id=serializer.validated_data['order_id'], user_id=user_id, user_email__isnull=True
+            ).update(user_email=email)
 
         payment = PaymentService.initiate_payment(
             order_id=serializer.validated_data['order_id'],

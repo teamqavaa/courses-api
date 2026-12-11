@@ -167,3 +167,21 @@ if CLOUD_SQL_CONNECTION_NAME:
 SSO_INTROSPECT_URL = os.getenv('SSO_INTROSPECT_URL')
 SSO_CLIENT_ID = os.getenv('SSO_CLIENT_ID')
 SSO_CLIENT_SECRET = os.getenv('SSO_CLIENT_SECRET')
+
+# --- EMAIL (confirmation d'inscription aux cours) ---
+# Sans EMAIL_HOST, les emails sont écrits dans la console (logs) : à réserver au développement.
+EMAIL_HOST = os.getenv('EMAIL_HOST', '')
+if EMAIL_HOST:
+    EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+    EMAIL_PORT = int(os.getenv('EMAIL_PORT') or '587')
+    EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '')
+    EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
+    EMAIL_USE_SSL = os.getenv('EMAIL_USE_SSL', 'false').lower() in ('true', '1')
+    EMAIL_USE_TLS = not EMAIL_USE_SSL and os.getenv('EMAIL_USE_TLS', 'true').lower() in ('true', '1')
+    EMAIL_TIMEOUT = 10
+else:
+    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL') or 'Qavaa Ignite <no-reply@qavaa.com>'
+
+# URL publique du site Ignite (contents-lab), pour les liens des emails
+FRONTEND_URL = (os.getenv('FRONTEND_URL') or 'https://learn2ignite.com').rstrip('/')
