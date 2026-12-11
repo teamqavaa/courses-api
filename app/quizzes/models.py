@@ -15,20 +15,20 @@ from django.db import models
 
 class Quiz(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    title = models.CharField(max_length=255, verbose_name="Titre")
+    title = models.CharField(max_length=255, verbose_name="Title")
     description = models.TextField(blank=True, default='', verbose_name="Consignes")
     pass_score = models.PositiveSmallIntegerField(
         default=70,
         validators=[MinValueValidator(0), MaxValueValidator(100)],
-        verbose_name="Score de réussite (%)",
+        verbose_name="Passing score (%)",
     )
     max_attempts = models.PositiveIntegerField(
-        null=True, blank=True, verbose_name="Tentatives maximum", help_text="Vide = illimité",
+        null=True, blank=True, verbose_name="Tentatives maximum", help_text="Empty = unlimited",
     )
     time_limit_min = models.PositiveIntegerField(
-        null=True, blank=True, verbose_name="Durée limite (minutes)", help_text="Vide = pas de limite",
+        null=True, blank=True, verbose_name="Time limit (minutes)", help_text="Empty = no limit",
     )
-    shuffle = models.BooleanField(default=False, verbose_name="Mélanger questions et choix")
+    shuffle = models.BooleanField(default=False, verbose_name="Shuffle questions and choices")
     # Auteur (sub du token SSO)
     created_by = models.CharField(max_length=255, blank=True, default='', db_index=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -52,7 +52,7 @@ class Question(models.Model):
         SINGLE = 'single', 'Choix unique'
         MULTIPLE = 'multiple', 'Choix multiples'
         TRUE_FALSE = 'true_false', 'Vrai / Faux'
-        SHORT = 'short', 'Réponse courte'
+        SHORT = 'short', 'Short answer'
         CODE = 'code', 'Code'
 
     class Language(models.TextChoices):
@@ -63,10 +63,10 @@ class Question(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     quiz = models.ForeignKey(Quiz, on_delete=models.CASCADE, related_name='questions')
     type = models.CharField(max_length=20, choices=Type.choices, default=Type.SINGLE)
-    statement = models.TextField(verbose_name="Énoncé")
+    statement = models.TextField(verbose_name="Question")
     points = models.PositiveIntegerField(default=1)
     order = models.PositiveIntegerField(default=1)
-    explanation = models.TextField(blank=True, default='', verbose_name="Explication (après correction)")
+    explanation = models.TextField(blank=True, default='', verbose_name="Explanation (after grading)")
     # Questions de code
     language = models.CharField(max_length=20, choices=Language.choices, blank=True, default='')
     starter_code = models.TextField(blank=True, default='')
@@ -96,13 +96,13 @@ class Choice(models.Model):
 class QuizAttempt(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     quiz = models.ForeignKey(Quiz, on_delete=models.CASCADE, related_name='attempts')
-    user_id = models.CharField(max_length=255, db_index=True, verbose_name="ID Utilisateur (sub)")
+    user_id = models.CharField(max_length=255, db_index=True, verbose_name="User ID (sub)")
     started_at = models.DateTimeField(auto_now_add=True)
     submitted_at = models.DateTimeField(null=True, blank=True)
     score = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True, verbose_name="Score (%)")
     passed = models.BooleanField(default=False)
     answers = models.JSONField(default=dict, blank=True)
-    details = models.JSONField(default=list, blank=True, help_text="Résultat par question après correction")
+    details = models.JSONField(default=list, blank=True, help_text="Result per question after grading")
 
     class Meta:
         ordering = ['-started_at']

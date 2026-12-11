@@ -11,10 +11,10 @@ class CourseOutcome(models.Model):
     """
 
     class OutcomeCategory(models.TextChoices):
-        SKILL = 'SKILL', 'Compétence pratique'
-        KNOWLEDGE = 'KNOWLEDGE', 'Connaissance théorique'
+        SKILL = 'SKILL', 'Practical skill'
+        KNOWLEDGE = 'KNOWLEDGE', 'Theoretical knowledge'
         TOOL = 'TOOL', 'Maitrise d\'outil / logiciel'
-        CERTIFICATION = 'CERTIFICATION', 'Préparation certification'
+        CERTIFICATION = 'CERTIFICATION', 'Certification preparation'
         OTHER = 'OTHER', 'Autre'
 
     id = models.UUIDField(
@@ -27,34 +27,34 @@ class CourseOutcome(models.Model):
         'courses.Course',
         on_delete=models.CASCADE,
         related_name='outcomes',
-        verbose_name="Cours associé"
+        verbose_name="Course"
     )
     description = models.TextField(
         verbose_name="Description de l'objectif",
-        help_text="Ex: 'Construire une API REST sécurisée avec Django REST Framework'"
+        help_text="E.g. 'Build a secure REST API with Django REST Framework'"
     )
     category = models.CharField(
         max_length=20,
         choices=OutcomeCategory.choices,
         default=OutcomeCategory.SKILL,
-        verbose_name="Catégorie d'apprentissage"
+        verbose_name="Learning category"
     )
     icon = models.CharField(
         max_length=100,
         blank=True,
         null=True,
-        verbose_name="Icône FontAwesome / Lucide",
-        help_text="Nom de l'icône à afficher côté Frontend (ex: 'check-circle', 'code', 'database')"
+        verbose_name="FontAwesome / Lucide icon",
+        help_text="Icon name shown by the front end (e.g. 'check-circle', 'code', 'database')"
     )
     order = models.PositiveIntegerField(
         default=1,
         verbose_name="Ordre d'affichage",
-        help_text="Position dans la liste des objectifs du cours (1, 2, 3...)"
+        help_text="Position in the course's outcome list (1, 2, 3...)"
     )
     is_highlighted = models.BooleanField(
         default=False,
         verbose_name="Mettre en avant",
-        help_text="Afficher cet objectif en priorité ou sous forme de badge principal"
+        help_text="Show this outcome first or as the main badge"
     )
     is_published = models.BooleanField(
         default=True,
@@ -65,16 +65,16 @@ class CourseOutcome(models.Model):
     # --- Traçabilité ---
     created_at = models.DateTimeField(
         auto_now_add=True,
-        verbose_name="Date de création"
+        verbose_name="Created at"
     )
     updated_at = models.DateTimeField(
         auto_now=True,
-        verbose_name="Dernière modification"
+        verbose_name="Last updated"
     )
 
     class Meta:
-        verbose_name = "Objectif du cours"
-        verbose_name_plural = "Objectifs du cours"
+        verbose_name = "Course outcome"
+        verbose_name_plural = "Course outcomes"
         ordering = ['order', 'created_at']
         constraints = [
             models.UniqueConstraint(

@@ -11,7 +11,7 @@ class ModuleDetailSerializer(serializers.ModelSerializer):
     lessons_count = serializers.IntegerField(
         source='lessons.count',
         read_only=True,
-        help_text="Nombre total de leçons dans ce module"
+        help_text="Total number of lessons in this module"
     )
 
     # 🔑 Ajout de la relation inverse pour imbriquer les leçons du module

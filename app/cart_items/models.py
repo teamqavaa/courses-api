@@ -21,23 +21,23 @@ class CartItem(models.Model):
         Cart,
         on_delete=models.CASCADE,
         related_name='items',
-        verbose_name="Panier"
+        verbose_name="Cart"
     )
     course = models.ForeignKey(
         Course,
         on_delete=models.CASCADE,
         related_name='cart_items',
-        verbose_name="Cours"
+        verbose_name="Course"
     )
     added_at = models.DateTimeField(
         auto_now_add=True,
-        verbose_name="Ajouté le"
+        verbose_name="Added on"
     )
 
     class Meta:
         ordering = ['-added_at']
-        verbose_name = "Élément du panier"
-        verbose_name_plural = "Éléments du panier"
+        verbose_name = "Cart item"
+        verbose_name_plural = "Cart items"
         # Empêche d'ajouter deux fois le même cours dans le même panier au niveau SQL
         constraints = [
             models.UniqueConstraint(
@@ -47,7 +47,7 @@ class CartItem(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.course.title} (Panier: {self.cart.user_id.email})"
+        return f"{self.course.title} (Cart: {self.cart.user_id.email})"
 
     @property
     def price(self):

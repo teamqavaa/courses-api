@@ -39,7 +39,7 @@ def _manage_data(lab):
 
 @extend_schema(
     methods=['GET'],
-    parameters=[OpenApiParameter('skill', str, description="Slug d'une compétence")],
+    parameters=[OpenApiParameter('skill', str, description="Skill slug")],
     responses=LabSerializer(many=True),
 )
 @extend_schema(methods=['POST'], request=LabWriteSerializer, responses=LabManageSerializer)
@@ -53,7 +53,7 @@ def lab_list(request):
     """
     if request.method == 'POST':
         if not request.user.is_authenticated:
-            return Response({'detail': 'Authentification requise.'}, status=status.HTTP_401_UNAUTHORIZED)
+            return Response({'detail': 'Authentication required.'}, status=status.HTTP_401_UNAUTHORIZED)
         ensure_can_manage_labs(request.user)
         serializer = LabWriteSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -90,7 +90,7 @@ def lab_detail(request, lab_ref):
         return Response(serializer(lab).data)
 
     if not request.user.is_authenticated:
-        return Response({'detail': 'Authentification requise.'}, status=status.HTTP_401_UNAUTHORIZED)
+        return Response({'detail': 'Authentication required.'}, status=status.HTTP_401_UNAUTHORIZED)
     ensure_can_edit_lab(request.user, lab)
 
     if request.method == 'DELETE':
@@ -143,7 +143,7 @@ def lab_status(request, lab_ref):
 @extend_schema(
     parameters=[
         OpenApiParameter('status', str, enum=['draft', 'review', 'published']),
-        OpenApiParameter('search', str, description='Recherche dans le titre et le slug'),
+        OpenApiParameter('search', str, description='Search in the title and the slug'),
     ],
     responses=LabManageSerializer(many=True),
 )

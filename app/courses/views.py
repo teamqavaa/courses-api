@@ -109,7 +109,7 @@ class CourseViewSet(viewsets.ModelViewSet):
     @extend_schema(
         parameters=[
             OpenApiParameter('status', str, enum=['draft', 'review', 'published']),
-            OpenApiParameter('search', str, description="Recherche dans le titre"),
+            OpenApiParameter('search', str, description="Search in the title"),
         ],
         responses=CourseManageSerializer(many=True),
     )
@@ -135,8 +135,8 @@ class CourseViewSet(viewsets.ModelViewSet):
 
     @extend_schema(
         parameters=[
-            OpenApiParameter('q', str, description="Mots recherchés (au moins 2 caractères)"),
-            OpenApiParameter('limit', int, description=f"Nombre de résultats (max {SEARCH_MAX_LIMIT})"),
+            OpenApiParameter('q', str, description="Search terms (at least 2 characters)"),
+            OpenApiParameter('limit', int, description=f"Number of results (max {SEARCH_MAX_LIMIT})"),
         ],
         responses=CourseSearchSerializer(many=True),
     )

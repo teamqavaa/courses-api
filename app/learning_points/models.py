@@ -19,24 +19,24 @@ class CourseLearningPoint(models.Model):
         'courses.Course',
         on_delete=models.CASCADE,
         related_name='learning_points',
-        verbose_name="Cours associé"
+        verbose_name="Course"
     )
     title = models.CharField(
         max_length=255,
-        verbose_name="Titre du point d'apprentissage",
-        help_text="Ex: 'Architecture MVC et séparation des responsabilités'"
+        verbose_name="Learning point title",
+        help_text="E.g. 'MVC architecture and separation of concerns'"
     )
     description = models.TextField(
         blank=True,
-        verbose_name="Description détaillée",
-        help_text="Explication plus détaillée de ce que couvre ce point."
+        verbose_name="Detailed description",
+        help_text="More detailed explanation of what this point covers."
     )
     icon = models.CharField(
         max_length=100,
         blank=True,
         null=True,
-        verbose_name="Icône FontAwesome / Lucide",
-        help_text="Nom de l'icône UI (ex: 'lightbulb', 'book-open', 'cpu', 'layers')"
+        verbose_name="FontAwesome / Lucide icon",
+        help_text="UI icon name (e.g. 'lightbulb', 'book-open', 'cpu', 'layers')"
     )
     order = models.PositiveIntegerField(
         default=1,
@@ -50,16 +50,16 @@ class CourseLearningPoint(models.Model):
     # --- Traçabilité ---
     created_at = models.DateTimeField(
         auto_now_add=True,
-        verbose_name="Date de création"
+        verbose_name="Created at"
     )
     updated_at = models.DateTimeField(
         auto_now=True,
-        verbose_name="Dernière modification"
+        verbose_name="Last updated"
     )
 
     class Meta:
-        verbose_name = "Point d'apprentissage du cours"
-        verbose_name_plural = "Points d'apprentissage du cours"
+        verbose_name = "Course learning point"
+        verbose_name_plural = "Course learning points"
         ordering = ['order', 'created_at']
         constraints = [
             models.UniqueConstraint(

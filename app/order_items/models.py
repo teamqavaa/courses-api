@@ -18,27 +18,27 @@ class OrderItem(models.Model):
         Order,
         on_delete=models.CASCADE,
         related_name='items',
-        verbose_name="Commande"
+        verbose_name="Order"
     )
     course = models.ForeignKey(
         Course,
         on_delete=models.PROTECT,
         related_name='order_items',
-        verbose_name="Cours"
+        verbose_name="Course"
     )
     price_paid = models.DecimalField(
         max_digits=10,
         decimal_places=2,
-        verbose_name="Prix payé (figé)"
+        verbose_name="Price paid (frozen)"
     )
     created_at = models.DateTimeField(
         auto_now_add=True,
-        verbose_name="Créé le"
+        verbose_name="Created at"
     )
 
     class Meta:
-        verbose_name = "Élément de commande"
-        verbose_name_plural = "Éléments de commande"
+        verbose_name = "Order item"
+        verbose_name_plural = "Order items"
         constraints = [  # noqa: RUF012
             models.UniqueConstraint(
                 fields=['order', 'course'],

@@ -162,7 +162,7 @@ class QuestionManageSerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError({'choices': "Au moins 2 choix, dont exactement 1 correct."})
         elif kind == Question.Type.MULTIPLE:
             if len(choices) < 2 or not correct:
-                raise serializers.ValidationError({'choices': "Au moins 2 choix, dont au moins 1 correct."})
+                raise serializers.ValidationError({'choices': "At least 2 choices, including at least 1 correct one."})
         elif kind == Question.Type.SHORT:
             if not correct:
                 raise serializers.ValidationError({'choices': "Provide at least one accepted answer (is_correct)."})
@@ -175,7 +175,7 @@ class QuestionManageSerializer(serializers.ModelSerializer):
             )
             if not valid or not 1 <= len(tests) <= MAX_CODE_TESTS:
                 raise serializers.ValidationError(
-                    {'tests': f'De 1 à {MAX_CODE_TESTS} tests [{{"stdin": "...", "expected": "..."}}].'}
+                    {'tests': f'From 1 to {MAX_CODE_TESTS} tests [{{"stdin": "...", "expected": "..."}}].'}
                 )
         return attrs
 

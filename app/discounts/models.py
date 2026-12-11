@@ -25,7 +25,7 @@ class Discount(models.Model):
     )
     discount_percentage = models.PositiveIntegerField(
         validators=[MinValueValidator(1), MaxValueValidator(100)],
-        verbose_name="Pourcentage de réduction (%)",
+        verbose_name="Discount percentage (%)",
         help_text="Valeur comprise entre 1 et 100"
     )
 
@@ -36,17 +36,17 @@ class Discount(models.Model):
         null=True,
         blank=True,
         related_name='coupons',
-        verbose_name="Cours spécifique",
-        help_text="Laissez vide si le coupon s'applique globalement à tout le panier."
+        verbose_name="Specific course",
+        help_text="Leave empty if the coupon applies to the whole cart."
     )
 
     active = models.BooleanField(
         default=True,
-        verbose_name="Actif",
-        help_text="Permet de désactiver manuellement le code promo."
+        verbose_name="Active",
+        help_text="Lets you deactivate the promo code manually."
     )
     valid_from = models.DateTimeField(
-        verbose_name="Valide à partir du"
+        verbose_name="Valid from"
     )
     valid_to = models.DateTimeField(
         verbose_name="Valide jusqu'au"
@@ -54,16 +54,16 @@ class Discount(models.Model):
     max_uses = models.PositiveIntegerField(
         default=0,
         verbose_name="Utilisations maximales",
-        help_text="Mettez 0 pour un nombre illimité d'utilisations."
+        help_text="Set 0 for unlimited uses."
     )
     used_count = models.PositiveIntegerField(
         default=0,
-        verbose_name="Nombre d'utilisations effectuées",
+        verbose_name="Number of uses",
         editable=False
     )
     created_at = models.DateTimeField(
         auto_now_add=True,
-        verbose_name="Créé le"
+        verbose_name="Created at"
     )
 
     class Meta:
@@ -72,7 +72,7 @@ class Discount(models.Model):
         ordering = ['-created_at']
 
     def __str__(self):
-        target = f" (Cours: {self.course.title})" if self.course else " (Global Panier)"
+        target = f" (Course: {self.course.title})" if self.course else " (Whole cart)"
         return f"{self.code} (-{self.discount_percentage}%){target}"
 
     @property

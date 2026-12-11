@@ -27,50 +27,50 @@ class Video(models.Model):
         'lessons.Lesson',
         on_delete=models.CASCADE,
         related_name='video',
-        verbose_name="Leçon associée"
+        verbose_name="Lesson"
     )
     title = models.CharField(
         max_length=255,
-        verbose_name="Titre de la vidéo"
+        verbose_name="Video title"
     )
     provider = models.CharField(
         max_length=20,
         choices=ProviderChoices.choices,
         default=ProviderChoices.YOUTUBE,
-        verbose_name="Fournisseur d'hébergement"
+        verbose_name="Hosting provider"
     )
     video_url = models.URLField(
         max_length=500,
-        verbose_name="URL de la vidéo / Flux HLS",
-        help_text="URL principale de lecture ou manifest .m3u8"
+        verbose_name="Video URL / HLS stream",
+        help_text="Main playback URL or .m3u8 manifest"
     )
     external_id = models.CharField(
         max_length=255,
         blank=True,
         null=True,
         verbose_name="ID Externe / Cloudflare UID",
-        help_text="ID de la vidéo chez le fournisseur (ex: Cloudflare UID ou Vimeo ID)"
+        help_text="Video ID at the provider (e.g. Cloudflare UID or Vimeo ID)"
     )
     thumbnail_url = models.URLField(
         max_length=500,
         blank=True,
         null=True,
-        verbose_name="URL de la miniature (Thumbnail)"
+        verbose_name="Thumbnail URL"
     )
 
     # --- Traçabilité ---
     created_at = models.DateTimeField(
         auto_now_add=True,
-        verbose_name="Date de création"
+        verbose_name="Created at"
     )
     updated_at = models.DateTimeField(
         auto_now=True,
-        verbose_name="Dernière modification"
+        verbose_name="Last updated"
     )
 
     class Meta:
-        verbose_name = "Vidéo"
-        verbose_name_plural = "Vidéos"
+        verbose_name = "Video"
+        verbose_name_plural = "Videos"
 
     def __str__(self):
-        return f"Vidéo: {self.title} (Leçon: {self.lesson.title})"
+        return f"Video: {self.title} (Lesson: {self.lesson.title})"

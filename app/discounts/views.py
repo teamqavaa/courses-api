@@ -69,7 +69,7 @@ class DiscountViewSet(viewsets.ModelViewSet):
         # Réponse structurée pour le frontend
         return Response(
             {
-                "detail": "Code promo valide.",
+                "detail": "Valid promo code.",
                 "discount": DiscountSerializer(discount).data
             },
             status=status.HTTP_200_OK
