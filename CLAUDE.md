@@ -160,6 +160,21 @@ Configuration (comme le SSO) : `EMAIL_HOST`, `EMAIL_PORT` (587), `EMAIL_HOST_USE
 `FRONTEND_URL` (défaut `https://learn2ignite.com`). Tests : `enrollments/tests_emails.py`.
 Procédure complète (valeurs Brevo, secrets, vérification, dépannage) : [README](README.md#email).
 
+## Paiement : double clic, refus, annulation (`payments/services.py`)
+
+- `PaymentService.initiate_payment` verrouille la commande (`select_for_update`) : deux requêtes simultanées
+  (double clic sur *Pay*) sont traitées l'une après l'autre. Commande déjà `PAID` → `OrderAlreadyPaid` →
+  `POST /api/payments/initiate/` répond **`409 {detail, code: "already_paid"}`** (le front affiche la confirmation).
+  `CANCELLED` / `REFUNDED` → `400`. `FAILED` (refusé / annulé chez le prestataire) → repasse en `PENDING`, nouvel essai possible.
+- Le statut est vérifié sous verrou dans le service, pas dans `InitiatePaymentSerializer` (qui ne vérifie que l'appartenance).
+- `fulfill_payment_success` verrouille le `Payment` : une notification rejouée ne valide qu'une fois.
+  Contrainte `unique_user_course_enrollment` : jamais deux inscriptions au même cours.
+- Tests : `payments/tests.py` (dont `ConcurrentPayClickTests`, deux threads sur Postgres).
+- L'email de confirmation (`enrollments/emails.py`) contient le numéro de commande, le montant payé et la
+  politique de remboursement (30 jours, `support@learn2ignite.com`, `<FRONTEND_URL>/refund-policy`).
+- ⚠ `PaymentWebhookAPIView` (`/api/payments/webhook/<provider>/`) n'a **aucune vérification de signature** :
+  à sécuriser avant d'activer un vrai prestataire.
+
 ## Favoris (`favorites/`)
 
 Cœur des cartes de cours de contents-lab (`/courses`). Modèle `Favorite` (`user_id` = sub SSO, `course`,

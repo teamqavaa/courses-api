@@ -14,6 +14,10 @@ from enrollments.emails import send_enrollment_confirmation
 logger = logging.getLogger(__name__)
 
 
+class OrderAlreadyPaid(ValidationError):
+    """La commande est déjà payée : aucun nouveau paiement (double clic, retour arrière, onglet ouvert deux fois)."""
+
+
 class PaymentService:
     """
     Service central gérant l'orchestration des paiements, la validation des webhooks
@@ -26,11 +30,25 @@ class PaymentService:
         """
         Initie une tentative de paiement auprès du prestataire choisi.
         Si le prestataire est un mode automatique/test (comme QAVAA), valide instantanément le paiement.
+
+        La commande est verrouillée (select_for_update) jusqu'à la fin de la transaction : deux requêtes
+        simultanées (double clic sur Pay) sont traitées l'une après l'autre, et la seconde trouve la
+        commande payée -> OrderAlreadyPaid, sans second paiement ni seconde inscription.
+        Une commande FAILED (carte refusée, paiement annulé chez le prestataire) peut être retentée.
         """
         try:
-            order = Order.objects.get(id=order_id)
+            order = Order.objects.select_for_update().get(id=order_id)
         except Order.DoesNotExist:
             raise ValidationError("The specified order was not found.")
+
+        if order.status == Order.OrderStatus.PAID:
+            raise OrderAlreadyPaid("This order has already been paid.")
+        if order.status in (Order.OrderStatus.CANCELLED, Order.OrderStatus.REFUNDED):
+            raise ValidationError("This order can no longer be paid.")
+        if order.status == Order.OrderStatus.FAILED:
+            # Nouvel essai après un refus : la commande redevient payable
+            order.status = Order.OrderStatus.PENDING
+            order.save(update_fields=['status', 'updated_at'])
 
         try:
             provider = PaymentProvider.objects.get(code=provider_code, is_active=True)
@@ -115,7 +133,8 @@ class PaymentService:
         5. Vide le panier de l'utilisateur.
         """
         try:
-            payment = Payment.objects.select_related('order').get(
+            # Verrou : deux notifications simultanées (webhook rejoué) ne valident le paiement qu'une fois
+            payment = Payment.objects.select_for_update().select_related('order').get(
                 transaction_reference=transaction_reference
             )
         except Payment.DoesNotExist:
