@@ -159,6 +159,9 @@ class LabSession(models.Model):
         default=Status.ACTIVE,
     )
     current_code = models.TextField(null=True, blank=True)
+    # Espace de travail complet du front (code de chaque étape, statut des étapes, indices, étapes ouvertes) :
+    # restauré après un rechargement, une reconnexion ou sur un autre appareil.
+    workspace = models.JSONField(default=dict, blank=True)
     started_at = models.DateTimeField(auto_now_add=True)
     last_active_at = models.DateTimeField(auto_now=True)
     completed_at = models.DateTimeField(blank=True, null=True)

@@ -60,11 +60,16 @@ def lab_session(request, lab_id):
         if session is None:
             return Response({
                 'current_code': None,
+                'workspace': {},
+                'completed_steps': 0,
                 'status': 'not_started',
                 'last_active_at': None,
             })
+        progress = UserProgress.objects.filter(user_id=user_id, lab=lab).only('completed_steps').first()
         return Response({
             'current_code': session.current_code,
+            'workspace': session.workspace or {},
+            'completed_steps': progress.completed_steps if progress else 0,
             'status': session.status,
             'last_active_at': session.last_active_at,
         })
@@ -86,6 +91,8 @@ def lab_session(request, lab_id):
         'current_code': data.get('current_code'),
         'last_active_at': now,
     }
+    if 'workspace' in data:
+        defaults['workspace'] = data['workspace']
     if previous is None or previous.status != LabSession.Status.COMPLETED:
         defaults['status'] = LabSession.Status.ACTIVE
 
@@ -234,6 +241,7 @@ def reset_session(request, lab_id):
 
     LabSession.objects.filter(user_id=user_id, lab=lab).update(
         current_code=None,
+        workspace={},
         status=LabSession.Status.ACTIVE,
         completed_at=None,
         last_active_at=now,

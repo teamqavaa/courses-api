@@ -1,3 +1,4 @@
+import json
 from rest_framework import serializers
 
 from .models import (
@@ -196,13 +197,26 @@ class LabStatusSerializer(serializers.Serializer):
     status = serializers.ChoiceField(choices=Lab.Status.choices)
 
 
+WORKSPACE_MAX_BYTES = 500_000
+
+
 class SessionSaveRequestSerializer(serializers.Serializer):
     current_code = serializers.CharField(required=False, allow_blank=True)
     completed_steps = serializers.IntegerField(required=False, min_value=0)
+    workspace = serializers.JSONField(required=False)
+
+    def validate_workspace(self, value):
+        if not isinstance(value, dict):
+            raise serializers.ValidationError('The workspace must be an object.')
+        if len(json.dumps(value)) > WORKSPACE_MAX_BYTES:
+            raise serializers.ValidationError('The lab workspace is too large to be saved.')
+        return value
 
 
 class SessionGetResponseSerializer(serializers.Serializer):
     current_code = serializers.CharField(required=False, allow_null=True)
+    workspace = serializers.JSONField(required=False)
+    completed_steps = serializers.IntegerField(required=False)
     status = serializers.CharField()
     last_active_at = serializers.DateTimeField(required=False, allow_null=True)
 

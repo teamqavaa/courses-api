@@ -56,6 +56,7 @@ Auteur d'un lab : `user_id` (`sub`), `user_email`, `author_name` ; vide pour les
 | `PATCH` / `DELETE /api/labs/<ref>/` | admin, ou instructeur auteur. `objectives` (facultatif) remplace les étapes : `id` connu = mise à jour, sans `id` = création, absente = supprimée. `DELETE` par un instructeur d'un lab commencé par des apprenants → 409 |
 | `POST /api/labs/<ref>/status/` `{status}` | auteur : `draft` ↔ `review` ; admin : tous |
 | `/api/sessions/<uuid>/…` | même visibilité : l'auteur et les admins peuvent pratiquer un brouillon |
+| `GET/POST /api/sessions/<uuid>/` | `workspace` (JSON ≤ 500 Ko : code de chaque étape, statut des étapes, indices, étapes ouvertes) enregistré avec la session et renvoyé avec `completed_steps` ; vidé par `reset/` |
 
 `manage` est un slug réservé (`lab/slugs.py`). `/api/skills/<slug>/labs/` reste limité aux labs publiés.
 
