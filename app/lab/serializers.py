@@ -149,6 +149,20 @@ class LabWriteSerializer(serializers.ModelSerializer):
             'objectives',
         ]
 
+    def validate_title(self, value):
+        # Deux labs ne portent pas le même titre (casse et espaces ignorés)
+        title = ' '.join(value.split())
+        if not title:
+            raise serializers.ValidationError('The title is required.')
+        unchanged = self.instance is not None and self.instance.title.strip().lower() == title.lower()
+        if not unchanged:
+            duplicates = Lab.objects.filter(title__iexact=title)
+            if self.instance is not None:
+                duplicates = duplicates.exclude(pk=self.instance.pk)
+            if duplicates.exists():
+                raise serializers.ValidationError('A lab with this title already exists. Choose another title.')
+        return title
+
     def create(self, validated_data):
         objectives = validated_data.pop('objectives', None)
         skills = validated_data.pop('skills', None)

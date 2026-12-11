@@ -44,9 +44,10 @@ class LabCompletionProgressTests(APITestCase):
         res = self.client.get(f'/api/enrollments/{self.course.slug}/')
         self.assertIn(str(self.lab_lesson.id), res.data['completed_lesson_ids'])
 
-    def test_completing_the_lab_without_enrollment_only_updates_the_lab(self, _):
+    def test_course_lab_cannot_be_completed_without_enrollment(self, _):
+        # Lab d'un cours : réservé aux inscrits (lab/views/common.py)
         response = self.client.post(f'/api/sessions/{self.lab.id}/complete/')
-        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, 403)
         self.assertFalse(LessonProgress.objects.exists())
 
     def test_uncompleting_the_lab_keeps_the_lesson_completed(self, _):
