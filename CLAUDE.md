@@ -88,6 +88,15 @@ n'émettent rien. ⚠ `complete/` **fait confiance au front** : il ne vérifie p
 (`[{stdin, expected}]`) et route `POST /api/sessions/<uuid>/verify/` exécutant le code avec Piston avant de
 marquer le lab terminé. Tests : `lab/tests/test_signal.py`, `enrollments/tests_lab_completion.py`.
 
+## Accès aux labs et titres (`lab/views/common.py`, `lab/serializers.py`)
+
+- Lab **rattaché à une leçon de cours** : visible (liste, détail, sessions, exécution) seulement par les inscrits
+  d'un de ces cours, les instructeurs et les admins. Les autres reçoivent `403`
+  `{detail, code: 'enrollment_required', course, course_title}` ; un lab sans leçon reste ouvert à tous.
+- Lab **sans étape** accepté (libre pratique ; le front affiche une étape *Free practice*).
+- **Titre unique** (casse et espaces ignorés) : `400 {"title": ["A lab with this title already exists. …"]}` ;
+  un lab garde son propre titre.
+
 ## Types de leçon (`lessons/`)
 
 `Lesson.lesson_type` est le **seul** discriminant du type de leçon (pas de champ `kind`) :
