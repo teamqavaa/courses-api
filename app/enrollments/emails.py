@@ -13,6 +13,9 @@ from django.core.mail import send_mail
 
 logger = logging.getLogger(__name__)
 
+# Politique de remboursement (identique à contents-lab, lib/refundPolicy.ts)
+REFUND_CONTACT = 'support@learn2ignite.com'
+
 
 def send_enrollment_confirmation(order, courses):
     """Envoie un email unique listant les cours auxquels l'utilisateur vient d'être inscrit."""
@@ -36,7 +39,11 @@ def send_enrollment_confirmation(order, courses):
         "Thank you for your purchase on Qavaa Ignite!\n"
         f"{intro}\n\n"
         f"{lines}\n\n"
+        f"Order number: {str(order.id)[:8]}\n"
+        f"Total paid: ${order.total_amount} {order.currency}\n\n"
         f"You can start learning right away and find all your courses on your dashboard: {base}/dashboard/courses\n\n"
+        f"30-day money-back guarantee: to request a refund, email {REFUND_CONTACT} within 30 days of your purchase "
+        f"with your order number. Refund policy: {base}/refund-policy\n\n"
         "Happy learning,\n"
         "The Qavaa Ignite team"
     )

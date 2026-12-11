@@ -9,6 +9,8 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from django.core.exceptions import ValidationError as DjangoValidationError
+
 from orders.models import Order
 
 from .models import Payment, PaymentProvider
@@ -17,7 +19,7 @@ from .serializers import (
     PaymentProviderSerializer,
     InitiatePaymentSerializer
 )
-from .services import PaymentService
+from .services import OrderAlreadyPaid, PaymentService
 
 
 class PaymentProviderViewSet(viewsets.ReadOnlyModelViewSet):
@@ -94,10 +96,16 @@ class PaymentViewSet(viewsets.ReadOnlyModelViewSet):
                 id=serializer.validated_data['order_id'], user_id=user_id, user_email__isnull=True
             ).update(user_email=email)
 
-        payment = PaymentService.initiate_payment(
-            order_id=serializer.validated_data['order_id'],
-            provider_code=serializer.validated_data['provider_code']
-        )
+        try:
+            payment = PaymentService.initiate_payment(
+                order_id=serializer.validated_data['order_id'],
+                provider_code=serializer.validated_data['provider_code']
+            )
+        except OrderAlreadyPaid as error:
+            # Double clic ou retour arrière : le front redirige vers la confirmation, rien n'est facturé
+            return Response({"detail": error.messages[0], "code": "already_paid"}, status=status.HTTP_409_CONFLICT)
+        except DjangoValidationError as error:
+            return Response({"detail": error.messages[0]}, status=status.HTTP_400_BAD_REQUEST)
 
         return Response(self.get_serializer(payment).data, status=status.HTTP_201_CREATED)
 

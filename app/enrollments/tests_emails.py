@@ -54,6 +54,9 @@ class EnrollmentConfirmationEmailTests(TestCase):
         self.assertEqual(message.subject, "You're enrolled in Python Basics")
         self.assertIn(f'https://ignite.test/course/{self.python.slug}/learn', message.body)
         self.assertIn('https://ignite.test/dashboard/courses', message.body)
+        self.assertIn('Total paid: $25.00 USD', message.body)
+        self.assertIn('Order number: ', message.body)
+        self.assertIn('https://ignite.test/refund-policy', message.body)
 
     def test_one_email_for_several_courses(self):
         self.pay([self.python, self.sql])

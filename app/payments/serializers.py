@@ -52,12 +52,8 @@ class InitiatePaymentSerializer(serializers.Serializer):
         except Order.DoesNotExist:
             raise serializers.ValidationError("Order not found or does not belong to you.")
 
-        if order.status == Order.OrderStatus.PAID:
-            raise serializers.ValidationError("This order has already been paid.")
-
-        if order.status == Order.OrderStatus.CANCELLED:
-            raise serializers.ValidationError("A cancelled order cannot be paid.")
-
+        # Statut (déjà payée, annulée) vérifié par PaymentService.initiate_payment sous verrou :
+        # un contrôle ici laisserait passer deux requêtes simultanées
         return value
 
     def validate_provider_code(self, value):
