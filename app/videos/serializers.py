@@ -1,5 +1,7 @@
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
+
+from core.video_urls import parse_video_url, validate_video_url
 from .models import Video
 
 
@@ -31,6 +33,18 @@ class VideoSerializer(serializers.ModelSerializer):
     @extend_schema_field(serializers.IntegerField())
     def get_duration_in_minutes(self, obj) -> int:
         return round(obj.duration_in_seconds / 60) if getattr(obj, 'duration_in_seconds', None) else 0
+
+    def validate_video_url(self, value):
+        # Vidéos hébergées sur YouTube ou Vimeo uniquement (lien vérifié : domaine et identifiant)
+        return validate_video_url(value)
+
+    def validate(self, attrs):
+        # Fournisseur et identifiant déduits du lien : jamais incohérents avec l'URL
+        if 'video_url' in attrs:
+            provider, external_id = parse_video_url(attrs['video_url'])
+            attrs['provider'] = provider
+            attrs['external_id'] = external_id
+        return attrs
 
 
 class VideoReadPublicSerializer(serializers.ModelSerializer):

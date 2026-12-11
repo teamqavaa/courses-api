@@ -13,15 +13,15 @@ class CourseOutcome(models.Model):
     class OutcomeCategory(models.TextChoices):
         SKILL = 'SKILL', 'Practical skill'
         KNOWLEDGE = 'KNOWLEDGE', 'Theoretical knowledge'
-        TOOL = 'TOOL', 'Maitrise d\'outil / logiciel'
+        TOOL = 'TOOL', 'Tool / software proficiency'
         CERTIFICATION = 'CERTIFICATION', 'Certification preparation'
-        OTHER = 'OTHER', 'Autre'
+        OTHER = 'OTHER', 'Other'
 
     id = models.UUIDField(
         primary_key=True,
         default=uuid.uuid4,
         editable=False,
-        verbose_name="Identifiant UUID"
+        verbose_name="UUID"
     )
     course = models.ForeignKey(
         'courses.Course',
@@ -30,7 +30,7 @@ class CourseOutcome(models.Model):
         verbose_name="Course"
     )
     description = models.TextField(
-        verbose_name="Description de l'objectif",
+        verbose_name="Outcome description",
         help_text="E.g. 'Build a secure REST API with Django REST Framework'"
     )
     category = models.CharField(
@@ -48,18 +48,18 @@ class CourseOutcome(models.Model):
     )
     order = models.PositiveIntegerField(
         default=1,
-        verbose_name="Ordre d'affichage",
+        verbose_name="Display order",
         help_text="Position in the course's outcome list (1, 2, 3...)"
     )
     is_highlighted = models.BooleanField(
         default=False,
-        verbose_name="Mettre en avant",
+        verbose_name="Featured",
         help_text="Show this outcome first or as the main badge"
     )
     is_published = models.BooleanField(
         default=True,
-        verbose_name="Est visible",
-        help_text="Permet de masquer temporairement un objectif"
+        verbose_name="Visible",
+        help_text="Temporarily hides an outcome"
     )
 
     # --- Traçabilité ---

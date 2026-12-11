@@ -51,7 +51,7 @@ class Payment(models.Model):
         max_length=3,
         default='USD',
         verbose_name="Currency Code",
-        help_text="Code devise ISO 4217 (ex: XOF, EUR, USD)"
+        help_text="ISO 4217 currency code (e.g. XOF, EUR, USD)"
     )
     transaction_reference = models.CharField(
         max_length=255,

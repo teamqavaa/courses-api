@@ -16,14 +16,14 @@ from django.db import models
 class Quiz(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     title = models.CharField(max_length=255, verbose_name="Title")
-    description = models.TextField(blank=True, default='', verbose_name="Consignes")
+    description = models.TextField(blank=True, default='', verbose_name="Instructions")
     pass_score = models.PositiveSmallIntegerField(
         default=70,
         validators=[MinValueValidator(0), MaxValueValidator(100)],
         verbose_name="Passing score (%)",
     )
     max_attempts = models.PositiveIntegerField(
-        null=True, blank=True, verbose_name="Tentatives maximum", help_text="Empty = unlimited",
+        null=True, blank=True, verbose_name="Maximum attempts", help_text="Empty = unlimited",
     )
     time_limit_min = models.PositiveIntegerField(
         null=True, blank=True, verbose_name="Time limit (minutes)", help_text="Empty = no limit",
@@ -49,9 +49,9 @@ class Quiz(models.Model):
 
 class Question(models.Model):
     class Type(models.TextChoices):
-        SINGLE = 'single', 'Choix unique'
-        MULTIPLE = 'multiple', 'Choix multiples'
-        TRUE_FALSE = 'true_false', 'Vrai / Faux'
+        SINGLE = 'single', 'Single choice'
+        MULTIPLE = 'multiple', 'Multiple choice'
+        TRUE_FALSE = 'true_false', 'True / False'
         SHORT = 'short', 'Short answer'
         CODE = 'code', 'Code'
 

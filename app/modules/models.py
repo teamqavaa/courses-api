@@ -11,7 +11,7 @@ class Module(models.Model):
         primary_key=True,
         default=uuid.uuid4,
         editable=False,
-        verbose_name="Identifiant UUID"
+        verbose_name="UUID"
     )
     course = models.ForeignKey(
         'courses.Course',
@@ -35,7 +35,7 @@ class Module(models.Model):
     )
     order = models.PositiveIntegerField(
         default=1,
-        verbose_name="Ordre d'affichage",
+        verbose_name="Display order",
         help_text="Position of the module in the course (e.g. 1, 2, 3...)"
     )
     is_published = models.BooleanField(

@@ -29,7 +29,7 @@ class PaymentProvider(models.Model):
         max_length=30,
         unique=True,
         verbose_name="Provider Code",
-        help_text="Identifiant technique unique du prestataire (ex: QAVAA, IGNITE)"
+        help_text="Unique technical code of the provider (e.g. QAVAA, IGNITE)"
     )
     is_active = models.BooleanField(
         default=True,

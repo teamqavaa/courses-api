@@ -12,23 +12,23 @@ class Lesson(models.Model):
 
     class LessonType(models.TextChoices):
         VIDEO = 'VIDEO', 'Video'
-        ARTICLE = 'ARTICLE', 'Article / Texte'
+        ARTICLE = 'ARTICLE', 'Article / Text'
         DOCUMENT = 'DOCUMENT', 'Document (PDF, PPT...)'
         QUIZ = 'QUIZ', 'Quiz / Assessment'
         # Leçon pratique : pointe vers un lab autonome (toujours visible dans /labs)
-        LAB = 'LAB', 'Lab pratique'
+        LAB = 'LAB', 'Practice lab'
 
     id = models.UUIDField(
         primary_key=True,
         default=uuid.uuid4,
         editable=False,
-        verbose_name="Identifiant UUID"
+        verbose_name="UUID"
     )
     module = models.ForeignKey(
         'modules.Module',  # Lazy reference vers le modèle Module
         on_delete=models.CASCADE,
         related_name='lessons',
-        verbose_name="Module parent"
+        verbose_name="Parent module"
     )
     title = models.CharField(
         max_length=255,
@@ -55,7 +55,7 @@ class Lesson(models.Model):
     content = models.TextField(
         blank=True,
         default='',
-        verbose_name="Contenu texte",
+        verbose_name="Text content",
         help_text="Body of an ARTICLE / DOCUMENT lesson (text or Markdown)"
     )
     lab = models.ForeignKey(
@@ -64,7 +64,7 @@ class Lesson(models.Model):
         null=True,
         blank=True,
         related_name='lessons',
-        verbose_name="Lab pratique",
+        verbose_name="Practice lab",
         help_text="Required for a LAB lesson; a lab in use cannot be deleted"
     )
     quiz = models.OneToOneField(
@@ -84,7 +84,7 @@ class Lesson(models.Model):
     )
     order = models.PositiveIntegerField(
         default=1,
-        verbose_name="Ordre d'affichage",
+        verbose_name="Display order",
         help_text="Position of the lesson in the module (1, 2, 3...)"
     )
 

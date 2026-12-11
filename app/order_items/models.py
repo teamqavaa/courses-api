@@ -12,7 +12,7 @@ class OrderItem(models.Model):
         primary_key=True,
         default=uuid.uuid4,
         editable=False,
-        verbose_name="Identifiant UUID"
+        verbose_name="UUID"
     )
     order = models.ForeignKey(
         Order,

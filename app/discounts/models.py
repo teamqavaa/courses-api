@@ -15,18 +15,18 @@ class Discount(models.Model):
         primary_key=True,
         default=uuid.uuid4,
         editable=False,
-        verbose_name="Identifiant UUID"
+        verbose_name="UUID"
     )
     code = models.CharField(
         max_length=50,
         unique=True,
-        verbose_name="Code promo",
-        help_text="Ex: WELCOME2026 ou PYTHON50"
+        verbose_name="Promo code",
+        help_text="E.g. WELCOME2026 or PYTHON50"
     )
     discount_percentage = models.PositiveIntegerField(
         validators=[MinValueValidator(1), MaxValueValidator(100)],
         verbose_name="Discount percentage (%)",
-        help_text="Valeur comprise entre 1 et 100"
+        help_text="Value between 1 and 100"
     )
 
     # Cible du coupon (Optionnel)
@@ -49,11 +49,11 @@ class Discount(models.Model):
         verbose_name="Valid from"
     )
     valid_to = models.DateTimeField(
-        verbose_name="Valide jusqu'au"
+        verbose_name="Valid until"
     )
     max_uses = models.PositiveIntegerField(
         default=0,
-        verbose_name="Utilisations maximales",
+        verbose_name="Maximum uses",
         help_text="Set 0 for unlimited uses."
     )
     used_count = models.PositiveIntegerField(
@@ -67,8 +67,8 @@ class Discount(models.Model):
     )
 
     class Meta:
-        verbose_name = "Code Promo"
-        verbose_name_plural = "Codes Promo"
+        verbose_name = "Promo code"
+        verbose_name_plural = "Promo codes"
         ordering = ['-created_at']
 
     def __str__(self):

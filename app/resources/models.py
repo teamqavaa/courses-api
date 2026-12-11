@@ -33,16 +33,16 @@ class Resource(models.Model):
     class ResourceTypeChoices(models.TextChoices):
         DOCUMENT = 'DOCUMENT', 'Document (PDF, Word, TXT)'
         ARCHIVE = 'ARCHIVE', 'Archive (ZIP, RAR, TAR)'
-        CODE = 'CODE', 'Fichier Code / projet (JS, PY, JSON...)'
-        AUDIO = 'AUDIO', 'Fichier Audio (MP3, WAV)'
+        CODE = 'CODE', 'Code / project file (JS, PY, JSON...)'
+        AUDIO = 'AUDIO', 'Audio file (MP3, WAV)'
         IMAGE = 'IMAGE', 'Image / diagram (PNG, JPG, SVG)'
-        EXTERNAL_LINK = 'EXTERNAL_LINK', 'Lien externe (GitHub, Notion, Figma)'
+        EXTERNAL_LINK = 'EXTERNAL_LINK', 'External link (GitHub, Notion, Figma)'
 
     id = models.UUIDField(
         primary_key=True,
         default=uuid.uuid4,
         editable=False,
-        verbose_name="Identifiant UUID"
+        verbose_name="UUID"
     )
 
     # --- Relations optionnelles (Au moins une doit être renseignée) ---
@@ -78,13 +78,13 @@ class Resource(models.Model):
     )
     description = models.TextField(
         blank=True,
-        verbose_name="Description courte"
+        verbose_name="Short description"
     )
     resource_type = models.CharField(
         max_length=20,
         choices=ResourceTypeChoices.choices,
         default=ResourceTypeChoices.DOCUMENT,
-        verbose_name="Type de ressource"
+        verbose_name="Resource type"
     )
 
     # Stockage de fichier physique OU Lien externe
@@ -98,11 +98,11 @@ class Resource(models.Model):
         max_length=500,
         blank=True,
         null=True,
-        verbose_name="Lien externe (ex: GitHub, Figma)"
+        verbose_name="External link (e.g. GitHub, Figma)"
     )
     file_size_bytes = models.BigIntegerField(
         default=0,
-        verbose_name="Taille du fichier (en octets)"
+        verbose_name="File size (bytes)"
     )
     is_preview_allowed = models.BooleanField(
         default=False,
@@ -118,8 +118,8 @@ class Resource(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        verbose_name = "Ressource"
-        verbose_name_plural = "Ressources"
+        verbose_name = "Resource"
+        verbose_name_plural = "Resources"
         ordering = ['-created_at']
 
     def clean(self):

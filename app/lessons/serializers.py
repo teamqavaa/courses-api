@@ -1,7 +1,12 @@
 from rest_framework import serializers
 from lessons.models import Lesson
+from resources.serializers import ResourceDetailSerializer
 from videos.serializers import VideoReadPublicSerializer
 from lab.models import Lab
+
+LESSON_TITLE_MAX = 120
+LESSON_DESCRIPTION_MAX = 1000
+LESSON_CONTENT_MAX = 50000
 
 
 class LessonLabSerializer(serializers.ModelSerializer):
@@ -20,6 +25,8 @@ class LessonDetailSerializer(serializers.ModelSerializer):
     """
     video = VideoReadPublicSerializer(read_only=True)
     lab_details = LessonLabSerializer(source='lab', read_only=True, allow_null=True)
+    # Pièces jointes de la leçon (documents stockés en base ou liens externes)
+    resources = ResourceDetailSerializer(many=True, read_only=True)
 
     class Meta:
         model = Lesson
@@ -41,6 +48,7 @@ class LessonDetailSerializer(serializers.ModelSerializer):
             'lab',
             'lab_details',
             'quiz',
+            'resources',
         ]
         read_only_fields = fields
 
@@ -50,6 +58,10 @@ class LessonCreateUpdateSerializer(serializers.ModelSerializer):
     Serializer pour la CRÉATION (POST) et la MODIFICATION (PUT/PATCH).
     Dédié aux rôles instructor / admin.
     """
+    title = serializers.CharField(max_length=LESSON_TITLE_MAX)
+    description = serializers.CharField(max_length=LESSON_DESCRIPTION_MAX, required=False, allow_blank=True)
+    content = serializers.CharField(max_length=LESSON_CONTENT_MAX, required=False, allow_blank=True)
+
     class Meta:
         model = Lesson
         fields = [
@@ -97,6 +109,13 @@ class LessonCreateUpdateSerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError({"lab": "Only a published lab can be linked to a lesson."})
         elif lab is not None:
             attrs['lab'] = None
+
+        # Leçon ARTICLE / DOCUMENT : le texte est obligatoire (sinon la leçon s'afficherait vide)
+        if lesson_type in (Lesson.LessonType.ARTICLE, Lesson.LessonType.DOCUMENT):
+            touched = self.instance is None or 'content' in attrs or 'lesson_type' in attrs
+            content = attrs['content'] if 'content' in attrs else getattr(self.instance, 'content', '')
+            if touched and not (content or '').strip():
+                raise serializers.ValidationError({"content": "The lesson content is required for an article or document lesson."})
 
         # Leçon QUIZ : quiz facultatif (les leçons QUIZ existantes n'en ont pas), à soi, et libre ;
         # autre type : quiz retiré

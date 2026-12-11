@@ -15,13 +15,13 @@ class Video(models.Model):
         YOUTUBE = 'YOUTUBE', 'YouTube'
         BUNNY = 'BUNNY', 'Bunny CDN'
         S3_HLS = 'S3_HLS', 'AWS S3 / HLS (.m3u8)'
-        OTHER = 'OTHER', 'Autre / URL direct'
+        OTHER = 'OTHER', 'Other / direct URL'
 
     id = models.UUIDField(
         primary_key=True,
         default=uuid.uuid4,
         editable=False,
-        verbose_name="Identifiant UUID"
+        verbose_name="UUID"
     )
     lesson = models.OneToOneField(
         'lessons.Lesson',
@@ -48,7 +48,7 @@ class Video(models.Model):
         max_length=255,
         blank=True,
         null=True,
-        verbose_name="ID Externe / Cloudflare UID",
+        verbose_name="External ID / Cloudflare UID",
         help_text="Video ID at the provider (e.g. Cloudflare UID or Vimeo ID)"
     )
     thumbnail_url = models.URLField(

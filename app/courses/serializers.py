@@ -1,8 +1,9 @@
 import re
 from decimal import Decimal
-from django.core.files.storage import default_storage
-from django.core.files.base import ContentFile
 from rest_framework import serializers
+
+from core.video_urls import validate_video_url
+from files.services import file_url, store_upload, validate_image
 
 from courses.models import Course
 from categories.models import Category
@@ -17,6 +18,12 @@ from outcomes.serializers import CourseOutcomeDetailSerializer
 from modules.serializers import ModuleDetailSerializer
 from resources.serializers import ResourceDetailSerializer
 from enrollments.models import Enrollment
+
+
+TITLE_MAX = 120
+SUBTITLE_MAX = 200
+DESCRIPTION_MAX = 5000
+LONG_TEXT_MAX = 2000
 
 
 class HybridFileField(serializers.FileField):
@@ -55,7 +62,18 @@ class CourseSerializer(serializers.ModelSerializer):
     )
 
     thumbnail = HybridFileField(required=False, allow_null=True)
-    promo_video_url = HybridFileField(required=False, allow_null=True)
+    promo_video_url = serializers.CharField(required=False, allow_null=True, allow_blank=True, max_length=500)
+
+    # Longueurs maximales (mêmes limites affichées par le formulaire du front)
+    title = serializers.CharField(max_length=TITLE_MAX)
+    subtitle = serializers.CharField(max_length=SUBTITLE_MAX, required=False, allow_blank=True)
+    description = serializers.CharField(max_length=DESCRIPTION_MAX)
+    prerequisites = serializers.CharField(max_length=LONG_TEXT_MAX, required=False, allow_blank=True)
+    target_audience = serializers.CharField(max_length=LONG_TEXT_MAX, required=False, allow_blank=True)
+    price = serializers.DecimalField(max_digits=10, decimal_places=2, min_value=Decimal("0"))
+    discount_price = serializers.DecimalField(
+        max_digits=10, decimal_places=2, min_value=Decimal("0"), required=False, default=Decimal("0.00")
+    )
 
     class Meta:
         model = Course
@@ -119,6 +137,17 @@ class CourseSerializer(serializers.ModelSerializer):
         if not is_manager:
             data.pop("user_email", None)
             data.pop("user_roles", None)
+            # Apprenants et visiteurs : modules, leçons et ressources en brouillon masqués
+            data["modules"] = [
+                {**module, "lessons": [
+                    {**lesson, "resources": [r for r in lesson.get("resources", []) if r.get("is_published")]}
+                    for lesson in module.get("lessons", []) if lesson.get("is_published")
+                ]}
+                for module in data.get("modules", []) if module.get("is_published")
+            ]
+            for module in data["modules"]:
+                module["lessons_count"] = len(module["lessons"])
+            data["resources"] = [r for r in data.get("resources", []) if r.get("is_published")]
         return data
 
     def get_is_enrolled(self, obj) -> bool:
@@ -166,7 +195,10 @@ class CourseSerializer(serializers.ModelSerializer):
         return bool(url_pattern.match(value) or value.startswith("/"))
 
     def validate_thumbnail(self, value):
-        if not isinstance(value, str):
+        if value is not None and not isinstance(value, str):
+            # Fichier : type réel et taille vérifiés ici pour que l'erreur s'affiche sous le champ
+            validate_image(value)
+            value.seek(0)
             return value
         if value and not self._is_valid_url_or_path(value):
             raise serializers.ValidationError(
@@ -175,20 +207,19 @@ class CourseSerializer(serializers.ModelSerializer):
         return value
 
     def validate_promo_video_url(self, value):
-        if not isinstance(value, str):
-            return value
-        if value and not self._is_valid_url_or_path(value):
-            raise serializers.ValidationError(
-                "The promo video URL must be a valid file upload, URL, or local path."
-            )
-        return value
+        # Vidéo de présentation : lien YouTube ou Vimeo (les vidéos ne sont pas hébergées par Ignite)
+        if not value or not value.strip():
+            return None
+        return validate_video_url(value)
 
     def _handle_file_upload(self, validated_data, field_name, subfolder):
+        # Miniature envoyée : type et taille vérifiés, contenu stocké en base (disque Cloud Run éphémère)
         file_obj = validated_data.get(field_name)
         if file_obj and not isinstance(file_obj, str):
-            file_path = f"courses/{subfolder}/{file_obj.name}"
-            saved_path = default_storage.save(file_path, ContentFile(file_obj.read()))
-            validated_data[field_name] = default_storage.url(saved_path)
+            request = self.context.get("request")
+            owner = getattr(getattr(request, "user", None), "id", "") if request else ""
+            stored = store_upload(file_obj, "image", owner_id=str(owner or ""))
+            validated_data[field_name] = file_url(request, stored)
 
     def create(self, validated_data):
         request = self.context.get("request")
@@ -205,13 +236,11 @@ class CourseSerializer(serializers.ModelSerializer):
             )
 
         self._handle_file_upload(validated_data, "thumbnail", "thumbnails")
-        self._handle_file_upload(validated_data, "promo_video_url", "videos")
 
         return super().create(validated_data)
 
     def update(self, instance, validated_data):
         self._handle_file_upload(validated_data, "thumbnail", "thumbnails")
-        self._handle_file_upload(validated_data, "promo_video_url", "videos")
 
         return super().update(instance, validated_data)
 

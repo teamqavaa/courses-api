@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     'highlights',
     'learning_points',
     'resources',
+    'files',
     'payment_providers',
     'enrollments',
     'lab',
