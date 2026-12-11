@@ -126,7 +126,7 @@ class QuizPublicSerializer(serializers.ModelSerializer):
 
 class SubmitAttemptSerializer(serializers.Serializer):
     answers = serializers.DictField(
-        help_text="{<question_id>: id de choix | [ids] | texte | code}", allow_empty=True,
+        help_text="{<question_id>: choice id | [ids] | text | code}", allow_empty=True,
     )
 
 

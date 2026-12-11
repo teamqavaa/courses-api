@@ -179,7 +179,7 @@ class CourseManagementTests(TestCase):
         self.assertEqual(res.status_code, 201, res.data)
         res = self.instructor.post('/api/videos/', {
             'lesson': res.data['id'], 'title': 'Variables', 'provider': 'YOUTUBE',
-            'video_url': 'https://www.youtube.com/watch?v=abc',
+            'video_url': 'https://www.youtube.com/watch?v=D1B_BkGHbqs',
         }, format='json')
         self.assertEqual(res.status_code, 201, res.data)
 

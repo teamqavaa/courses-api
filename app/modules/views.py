@@ -3,7 +3,9 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from django_filters.rest_framework import DjangoFilterBackend
 
+from core.ordering import ReorderSerializer, apply_order
 from core.permissions import CanManageCourses, course_of, ensure_can_edit_course
+from lessons.models import Lesson
 
 from modules.models import Module
 from modules.serializers import ModuleDetailSerializer, ModuleCreateUpdateSerializer  # 👈 Nom corrigé ici
@@ -55,6 +57,19 @@ class ModuleViewSet(viewsets.ModelViewSet):
         if self.action in ['list', 'retrieve', 'by_course']:
             return ModuleDetailSerializer
         return ModuleCreateUpdateSerializer  # 👈 Nom corrigé ici
+
+    @action(detail=True, methods=['post'], url_path='reorder-lessons')
+    def reorder_lessons(self, request, pk=None):
+        """
+        POST /api/modules/<uuid>/reorder-lessons/ {"ids": [<lesson uuid>, ...]}
+        Nouvel ordre de toutes les leçons du module (propriétaire du cours ou administrateur).
+        """
+        module = self.get_object()
+        serializer = ReorderSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        apply_order(Lesson.objects.filter(module=module), serializer.validated_data['ids'])
+        lessons = Lesson.objects.filter(module=module).order_by('order').values('id', 'order')
+        return Response({'detail': 'Lesson order saved.', 'lessons': list(lessons)})
 
     @action(detail=False, methods=['get'], url_path='by-course/(?P<course_id>[^/.]+)')
     def by_course(self, request, course_id=None):

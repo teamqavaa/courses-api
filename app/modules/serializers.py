@@ -41,6 +41,9 @@ class ModuleCreateUpdateSerializer(serializers.ModelSerializer):
     Serializer utilisé pour la CRÉATION (POST) et la MODIFICATION (PUT/PATCH)
     par les utilisateurs ayant le rôle instructor ou admin.
     """
+    title = serializers.CharField(max_length=120)
+    description = serializers.CharField(max_length=2000, required=False, allow_blank=True)
+
     class Meta:
         model = Module
         fields = [  # noqa: RUF012

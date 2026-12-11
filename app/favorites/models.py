@@ -12,8 +12,8 @@ class Favorite(models.Model):
 
     class Meta:
         ordering = ['-created_at']
-        verbose_name = "Favori"
-        verbose_name_plural = "Favoris"
+        verbose_name = "Favourite"
+        verbose_name_plural = "Favourites"
         constraints = [
             models.UniqueConstraint(fields=['user_id', 'course'], name='favorite_unique_user_course'),
         ]

@@ -61,7 +61,7 @@ class Course(models.Model):
     description = models.TextField()
 
     prerequisites = models.TextField(blank=True, verbose_name="Prerequisites")
-    target_audience = models.TextField(blank=True, verbose_name="Pour qui ?")
+    target_audience = models.TextField(blank=True, verbose_name="Who is this course for?")
 
     language = models.CharField(max_length=50, choices=LANGUAGE_CHOICES, default="english")
     level = models.CharField(max_length=20, choices=LEVEL_CHOICES, default="all")
@@ -103,7 +103,7 @@ class Course(models.Model):
     class Meta:
         ordering = ["-created_at"]
         verbose_name = "Course"
-        verbose_name_plural = "Course"
+        verbose_name_plural = "Courses"
 
     def save(self, *args, **kwargs):
         if not self.slug:

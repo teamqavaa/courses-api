@@ -7,10 +7,12 @@ from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
+from core.ordering import ReorderSerializer, apply_order
 from core.permissions import CanManageCourses, ensure_can_edit_course
 from core.sso import OptionalSSOAuthentication
 from courses.models import Course
 from enrollments.models import Enrollment
+from modules.models import Module
 from .serializers import CourseManageSerializer, CourseSearchSerializer, CourseSerializer, CourseStatusSerializer
 from core.utils import get_user_sub_from_request
 
@@ -194,6 +196,41 @@ class CourseViewSet(viewsets.ModelViewSet):
         course.status = serializer.validated_data['status']
         course.save(update_fields=['status', 'updated_at'])
         return Response(CourseManageSerializer(course).data)
+
+    @extend_schema(request=None)
+    @action(detail=True, methods=['post'], url_path='enroll', permission_classes=[IsAuthenticated])
+    def enroll_free(self, request, slug=None):
+        """
+        POST /api/courses/<slug>/enroll/ : inscription directe à un cours gratuit publié (prix effectif 0),
+        sans panier ni paiement. Idempotent : 200 si déjà inscrit, 201 à la création.
+        """
+        course = self.get_object()
+        if course.status != 'published':
+            return Response({'detail': 'This course is not available yet.'}, status=status.HTTP_400_BAD_REQUEST)
+        effective_price = course.discount_price if course.discount_price and course.discount_price > 0 else course.price
+        if effective_price > 0:
+            return Response(
+                {'detail': 'This course is not free: add it to your cart to enrol.', 'code': 'not_free'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        _, created = Enrollment.objects.get_or_create(user_id=str(request.user.id), course=course)
+        return Response(
+            {'detail': 'You are enrolled in this course.' if created else 'You are already enrolled in this course.',
+             'enrolled': True},
+            status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
+        )
+
+    @extend_schema(request=ReorderSerializer)
+    @action(detail=True, methods=['post'], url_path='reorder-modules')
+    def reorder_modules(self, request, slug=None):
+        """POST /api/courses/<slug>/reorder-modules/ {"ids": [<module uuid>, ...]} : nouvel ordre des modules."""
+        course = self.get_object()
+        ensure_can_edit_course(request.user, course)
+        serializer = ReorderSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        apply_order(Module.objects.filter(course=course), serializer.validated_data['ids'])
+        modules = Module.objects.filter(course=course).order_by('order').values('id', 'order')
+        return Response({'detail': 'Module order saved.', 'modules': list(modules)})
 
     @action(detail=False, methods=['get'], url_path='my-enrollments')
     def my_enrollments(self, request):

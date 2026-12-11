@@ -136,7 +136,7 @@ class LessonKindApiTests(TestCase):
 
     def test_lab_is_cleared_when_the_lesson_is_no_longer_a_lab(self, _):
         lesson = Lesson.objects.create(module=self.module, title='Pratique', order=2, lesson_type='LAB', lab=self.lab)
-        res = self.instructor.patch(f'/api/lessons/{lesson.id}/', {'lesson_type': 'ARTICLE'}, format='json')
+        res = self.instructor.patch(f'/api/lessons/{lesson.id}/', {'lesson_type': 'ARTICLE', 'content': 'Notes'}, format='json')
         self.assertEqual(res.status_code, 200, res.data)
         lesson.refresh_from_db()
         self.assertIsNone(lesson.lab)

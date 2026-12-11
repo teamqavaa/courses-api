@@ -42,6 +42,27 @@ Champs de la page détail (front `/courses/<slug>`) :
 Pour protéger une nouvelle ressource rattachée à un cours : `permission_classes = [CanManageCourses]`
 et `ensure_can_edit_course(request.user, course_of(objet))` dans `perform_create` / `perform_update`.
 
+## Fichiers, règles de saisie et ordre du programme
+
+- **Fichiers stockés en base** (`files/`, modèle `StoredFile`) : le disque de Cloud Run est éphémère.
+  `files/services.py` : `validate_image` (JPEG/PNG/WebP/GIF vérifiés par Pillow, 2 MB, pas de SVG),
+  `validate_document` (PDF, DOCX, XLSX, PPTX, ZIP, TXT, MD, CSV ; signature du contenu vérifiée ; 10 MB),
+  `store_upload`, `file_url`. Servis publiquement par `GET /api/files/<uuid>/` (cache long, `nosniff`, CSP).
+  Miniature d'un cours (`thumbnail` en multipart) et pièces jointes (`POST /api/resources/` avec `file`,
+  rattachées à un cours, un module ou une **leçon**) pointent vers cette URL.
+- **Vidéos** : liens **YouTube ou Vimeo** uniquement (`core/video_urls.py`, `parse_video_url`) pour
+  `promo_video_url` et `/api/videos/` (fournisseur et identifiant déduits du lien).
+- **Longueurs** : titre de cours 120, sous-titre 200, description 5000, prérequis / public 2000 ;
+  module 120 / 2000 ; leçon 120 / 1000, contenu 50 000 ; ressource 120 / 500. Prix ≥ 0 (**0 = cours gratuit**).
+- Leçon `ARTICLE` / `DOCUMENT` : `content` obligatoire.
+- **Ordre** : `POST /api/modules/<id>/reorder-lessons/ {ids}` et `POST /api/courses/<slug>/reorder-modules/ {ids}`
+  (liste complète, `core/ordering.py`, positions temporaires à cause des contraintes d'unicité).
+- **Brouillons** : `CourseSerializer.to_representation` retire modules, leçons et ressources non publiés
+  pour tout autre que l'auteur du cours ou un admin.
+- **Cours gratuit** : `POST /api/courses/<slug>/enroll/` (connecté, cours publié, prix effectif 0) crée
+  l'inscription sans panier ; `400 not_free` sinon.
+- Ressources : écriture réservée à l'auteur du cours et aux admins (`CanManageCourses`, comme les modules).
+
 ## Gestion des labs (`lab/views/labs.py`, `core/permissions.py`)
 
 Mêmes droits que les cours : `draft` → `review` (soumis par l'instructeur) → `published` (validé par un admin).

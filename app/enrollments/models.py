@@ -46,7 +46,7 @@ class Enrollment(models.Model):
         decimal_places=2,
         default=0.00,
         validators=[MinValueValidator(0.00), MaxValueValidator(100.00)],
-        verbose_name="Progression (%)"
+        verbose_name="Progress (%)"
     )
     status = models.CharField(
         max_length=20,
@@ -63,8 +63,8 @@ class Enrollment(models.Model):
             )
         ]
         ordering = ['-enrolled_at']
-        verbose_name = "Inscription"
-        verbose_name_plural = "Inscriptions"
+        verbose_name = "Enrolment"
+        verbose_name_plural = "Enrolments"
 
     def __str__(self):
         return f"User {self.user_id} - {self.course.title} ({self.get_status_display()})"
@@ -79,7 +79,7 @@ class LessonProgress(models.Model):
         Enrollment,
         on_delete=models.CASCADE,
         related_name='lesson_progress',
-        verbose_name="Inscription"
+        verbose_name="Enrolment"
     )
     lesson = models.ForeignKey(
         'lessons.Lesson',
@@ -89,7 +89,7 @@ class LessonProgress(models.Model):
     )
     position_seconds = models.PositiveIntegerField(
         default=0,
-        verbose_name="Position de lecture (secondes)"
+        verbose_name="Playback position (seconds)"
     )
     is_completed = models.BooleanField(
         default=False,

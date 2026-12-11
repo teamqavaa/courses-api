@@ -13,7 +13,7 @@ class CourseLearningPoint(models.Model):
         primary_key=True,
         default=uuid.uuid4,
         editable=False,
-        verbose_name="Identifiant UUID"
+        verbose_name="UUID"
     )
     course = models.ForeignKey(
         'courses.Course',
@@ -40,11 +40,11 @@ class CourseLearningPoint(models.Model):
     )
     order = models.PositiveIntegerField(
         default=1,
-        verbose_name="Ordre d'affichage"
+        verbose_name="Display order"
     )
     is_published = models.BooleanField(
         default=True,
-        verbose_name="Est visible"
+        verbose_name="Visible"
     )
 
     # --- Traçabilité ---

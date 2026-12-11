@@ -7,7 +7,7 @@ class Cart(models.Model):
         primary_key=True,
         default=uuid.uuid4,
         editable=False,
-        verbose_name="Identifiant UUID"
+        verbose_name="UUID"
     )
     # Stocke le 'sub' extrait de l'access_token
     user_id = models.CharField(
@@ -35,7 +35,7 @@ class Cart(models.Model):
 
     class Meta:
         verbose_name = "Cart"
-        verbose_name_plural = "Paniers"
+        verbose_name_plural = "Carts"
         ordering = ['-created_at']
 
     def __str__(self):
