@@ -5,6 +5,7 @@ from rest_framework import serializers
 from core.video_urls import validate_video_url
 from files.services import file_url, store_upload, validate_image
 
+from courses import publishing
 from courses.models import Course
 from categories.models import Category
 from categories.serializers import CategorySerializer
@@ -250,6 +251,7 @@ class CourseManageSerializer(serializers.ModelSerializer):
     category_details = CategorySerializer(source="category", read_only=True)
     modules_count = serializers.SerializerMethodField()
     lessons_count = serializers.SerializerMethodField()
+    publish_issues = serializers.SerializerMethodField()
 
     class Meta:
         model = Course
@@ -259,6 +261,7 @@ class CourseManageSerializer(serializers.ModelSerializer):
             "title",
             "subtitle",
             "status",
+            "publish_issues",
             "level",
             "language",
             "price",
@@ -280,6 +283,12 @@ class CourseManageSerializer(serializers.ModelSerializer):
 
     def get_lessons_count(self, obj) -> int:
         return sum(len(module.lessons.all()) for module in obj.modules.all())
+
+    def get_publish_issues(self, obj: Course) -> list[str]:
+        """
+        This function lists what stops the course from being published, shown as a warning on the manage screen
+        """
+        return publishing.publish_issues(obj)
 
 
 class CourseSearchSerializer(serializers.ModelSerializer):
