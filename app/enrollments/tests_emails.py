@@ -58,6 +58,18 @@ class EnrollmentConfirmationEmailTests(TestCase):
         self.assertIn('Order number: ', message.body)
         self.assertIn('https://ignite.test/refund-policy', message.body)
 
+    def test_branded_html_version(self):
+        self.python.title = 'Python <b>Basics</b>'
+        self.python.save()
+        self.pay([self.python, self.sql])
+        html, mimetype = mail.outbox[0].alternatives[0]
+        self.assertEqual(mimetype, 'text/html')
+        self.assertIn('https://ignite.test/email-logo.png', html)
+        for course in (self.python, self.sql):
+            self.assertIn(f'href="https://ignite.test/course/{course.slug}/learn"', html)
+        self.assertIn('$25.00 USD', html)
+        self.assertIn('Python &lt;b&gt;Basics&lt;/b&gt;', html)
+
     def test_one_email_for_several_courses(self):
         self.pay([self.python, self.sql])
         self.assertEqual(len(mail.outbox), 1)
@@ -88,7 +100,7 @@ class EnrollmentConfirmationEmailTests(TestCase):
         self.assertEqual(len(mail.outbox), 1)
 
     def test_send_failure_keeps_payment_and_enrollment(self):
-        with mock.patch('enrollments.emails.send_mail', side_effect=OSError('SMTP down')), \
+        with mock.patch('enrollments.emails.EmailMultiAlternatives.send', side_effect=OSError('SMTP down')), \
                 self.assertLogs('enrollments.emails', level='ERROR'):
             order = self.pay([self.python])
         order.refresh_from_db()

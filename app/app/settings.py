@@ -182,7 +182,7 @@ if EMAIL_HOST:
     EMAIL_TIMEOUT = 10
 else:
     EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
-DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL') or 'Qavaa Ignite <no-reply@qavaa.com>'
+DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL') or 'Qavaa Ignite <no-reply@learn2ignite.com>'
 
 # URL publique du site Ignite (contents-lab), pour les liens des emails
 FRONTEND_URL = (os.getenv('FRONTEND_URL') or 'https://learn2ignite.com').rstrip('/')

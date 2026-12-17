@@ -185,6 +185,9 @@ depuis le token (`CheckoutService.create_order_from_cart(cart, user_email, user_
 `POST /api/payments/initiate/` pour les anciennes commandes. Sans email : avertissement dans les logs. Échec SMTP :
 journalisé, paiement et inscriptions conservés.
 
+Version texte + HTML à la charte Ignite (`enrollments/templates/emails/`, même base que le SSO ; logo
+`<FRONTEND_URL>/email-logo.png` servi par contents-lab). Reçu indispensable : pas de lien de désabonnement.
+
 Configuration (comme le SSO) : `EMAIL_HOST`, `EMAIL_PORT` (587), `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`,
 `DEFAULT_FROM_EMAIL` — secrets GitHub (Brevo) passés par `deploy.yml` ; `EMAIL_USE_SSL`/`EMAIL_USE_TLS` sont lus par
 `settings.py` mais pas encore transmis (port 587 STARTTLS) ; sans `EMAIL_HOST`, backend console.

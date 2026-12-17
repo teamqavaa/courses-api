@@ -1,0 +1,12 @@
+{% extends "emails/base.html" %}
+{% block preheader %}{{ intro }}{% endblock %}
+{% block content %}<h1 style="margin:0 0 16px;font-size:24px;line-height:32px;">{{ subject }}</h1>
+<p style="margin:0 0 16px;">Hello,</p>
+<p style="margin:0;">Thank you for your purchase on Qavaa Ignite! {{ intro }}</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0;">
+{% for course in courses %}<tr><td style="padding:12px 0;border-bottom:1px solid #e5e5e5;font-weight:700;">{{ course.title }}</td><td align="right" style="padding:12px 0 12px 16px;border-bottom:1px solid #e5e5e5;white-space:nowrap;"><a href="{{ site_url }}/course/{{ course.slug }}/learn" style="color:#4f3fd6;font-weight:700;">Start learning</a></td></tr>
+{% endfor %}</table>
+<p style="margin:0;">Order number: {{ order_number }}<br>Total paid: <strong>{{ total }}</strong></p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0;"><tr><td style="background-color:#000000;border-radius:4px;"><a href="{{ site_url }}/dashboard/courses" style="display:inline-block;padding:12px 24px;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:700;color:#ffffff;text-decoration:none;">Go to my courses</a></td></tr></table>
+<p style="margin:0;font-size:14px;line-height:22px;">30-day money-back guarantee: to request a refund, email <a href="mailto:{{ refund_contact }}" style="color:#4f3fd6;">{{ refund_contact }}</a> within 30 days of your purchase with your order number. <a href="{{ site_url }}/refund-policy" style="color:#4f3fd6;">Refund policy</a></p>{% endblock %}
+{% block reason %}You received this email because it is the receipt for your order on Qavaa Ignite.{% endblock %}
