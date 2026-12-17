@@ -124,6 +124,51 @@ class CourseAdminBatchTests(TestCase):
             self.assertEqual(res.status_code, 400)
             self.assertIn(field, res.data)
 
+    def test_courses_with_the_same_title_get_numbered_slugs(self, signing_key):
+        """
+        This function checks that a title already used creates the course with the next free slug
+        """
+        slugs = []
+        for title in ('Same title', 'Same title', 'same  TITLE!'):
+            res = self.instructor.post('/api/courses/', self._payload(title=title), format='json')
+            self.assertEqual(res.status_code, 201, res.data)
+            slugs.append(res.data['slug'])
+        self.assertEqual(slugs, ['same-title', 'same-title-2', 'same-title-3'])
+
+    def test_slug_of_reserved_or_non_latin_titles(self, signing_key):
+        """
+        This function checks that a slug is never an API route name and never empty
+        """
+        for title, slug in (('Manage', 'manage-2'), ('Search', 'search-2'), ('\u0628\u0631\u0645\u062c\u0629', 'course')):
+            res = self.instructor.post('/api/courses/', self._payload(title=title), format='json')
+            self.assertEqual(res.status_code, 201, res.data)
+            self.assertEqual(res.data['slug'], slug)
+
+    def test_renaming_a_course_keeps_its_slug(self, signing_key):
+        """
+        This function checks that taking the title of another course neither fails nor changes the link
+        """
+        self.instructor.post('/api/courses/', self._payload(title='First'), format='json')
+        self.instructor.post('/api/courses/', self._payload(title='Second'), format='json')
+        res = self.instructor.patch('/api/courses/second/', {'title': 'First'}, format='json')
+        self.assertEqual(res.status_code, 200, res.data)
+        self.assertEqual(res.data['slug'], 'second')
+
+    def test_title_and_subtitle_at_their_limit_are_saved_in_full(self, signing_key):
+        """
+        This function checks that a title of 120 and a subtitle of 200 characters are saved in full, even twice
+        """
+        title, subtitle = 'word ' * 23 + 'title', 'word ' * 38 + 'a subtitle'
+        self.assertEqual((len(title), len(subtitle)), (120, 200))
+        for slug_length in (120, 122):
+            res = self.instructor.post('/api/courses/', self._payload(title=title, subtitle=subtitle), format='json')
+            self.assertEqual(res.status_code, 201, res.data)
+            course = Course.objects.get(pk=res.data['id'])
+            self.assertEqual((course.title, course.subtitle, len(course.slug)), (title, subtitle, slug_length))
+        res = self.instructor.post('/api/courses/', self._payload(subtitle=subtitle + 'x'), format='json')
+        self.assertEqual(res.status_code, 400)
+        self.assertIn('subtitle', res.data)
+
     def test_longest_title_creates_course_with_full_slug(self, _):
         """
         This function checks that a 120-character title creates the course with a 120-character slug

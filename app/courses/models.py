@@ -2,7 +2,6 @@
 import uuid
 from decimal import Decimal
 from django.db import models
-from django.utils.text import slugify
 from categories.models import Category
 from tags.models import Tag
 
@@ -107,7 +106,9 @@ class Course(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = slugify(self.title)
+            # Import ici : generate_slug importe Course
+            from courses.generate_slug import generate_slug
+            self.slug = generate_slug(self.title)
         super().save(*args, **kwargs)
 
     def __str__(self):
