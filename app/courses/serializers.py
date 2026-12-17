@@ -39,6 +39,19 @@ class HybridFileField(serializers.FileField):
         return str(value)
 
 
+class MultilineCharField(serializers.CharField):
+    """
+    Multi-line text whose line breaks count as one character
+    """
+
+    def to_internal_value(self, data: object) -> str:
+        """
+        This function turns each two-character line break into one before the length is checked
+        """
+        # Un formulaire envoie « \r\n » pour un retour à la ligne que le compteur du front compte une seule fois
+        return super().to_internal_value(data).replace('\r\n', '\n')
+
+
 class CourseSerializer(serializers.ModelSerializer):
     # --- Relations en Lecture (GET) ---
     category_details = CategorySerializer(source="category", read_only=True)
@@ -68,9 +81,9 @@ class CourseSerializer(serializers.ModelSerializer):
     # Longueurs maximales (mêmes limites affichées par le formulaire du front)
     title = serializers.CharField(max_length=TITLE_MAX)
     subtitle = serializers.CharField(max_length=SUBTITLE_MAX, required=False, allow_blank=True)
-    description = serializers.CharField(max_length=DESCRIPTION_MAX)
-    prerequisites = serializers.CharField(max_length=LONG_TEXT_MAX, required=False, allow_blank=True)
-    target_audience = serializers.CharField(max_length=LONG_TEXT_MAX, required=False, allow_blank=True)
+    description = MultilineCharField(max_length=DESCRIPTION_MAX)
+    prerequisites = MultilineCharField(max_length=LONG_TEXT_MAX, required=False, allow_blank=True)
+    target_audience = MultilineCharField(max_length=LONG_TEXT_MAX, required=False, allow_blank=True)
     price = serializers.DecimalField(max_digits=10, decimal_places=2, min_value=Decimal("0"))
     discount_price = serializers.DecimalField(
         max_digits=10, decimal_places=2, min_value=Decimal("0"), required=False, default=Decimal("0.00")

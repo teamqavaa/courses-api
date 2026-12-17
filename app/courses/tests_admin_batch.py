@@ -103,6 +103,27 @@ class CourseAdminBatchTests(TestCase):
         res = self.instructor.post('/api/courses/', self._payload(description='x' * 5001), format='json')
         self.assertIn('description', res.data)
 
+    def test_line_breaks_count_as_one_character(self, signing_key):
+        """
+        This function checks that texts at their limit are saved in full when sent with two-character line breaks
+        """
+        limits = {'description': 5000, 'prerequisites': 2000, 'target_audience': 2000}
+        texts = {field: ('x' * 99 + '\n') * (limit // 100 - 1) + 'x' * 100 for field, limit in limits.items()}
+        sent = {field: text.replace('\n', '\r\n') for field, text in texts.items()}
+        for body_format in ('json', 'multipart'):
+            title = f'Line breaks {body_format}'
+            res = self.instructor.post('/api/courses/', self._payload(title=title, **sent), format=body_format)
+            self.assertEqual(res.status_code, 201, res.data)
+            course = Course.objects.get(pk=res.data['id'])
+            for field, limit in limits.items():
+                self.assertEqual(getattr(course, field), texts[field])
+                self.assertEqual(len(texts[field]), limit)
+
+        for field, text in sent.items():
+            res = self.instructor.post('/api/courses/', self._payload(**{field: text + 'x'}), format='json')
+            self.assertEqual(res.status_code, 400)
+            self.assertIn(field, res.data)
+
     def test_longest_title_creates_course_with_full_slug(self, _):
         """
         This function checks that a 120-character title creates the course with a 120-character slug
