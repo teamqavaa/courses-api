@@ -59,6 +59,15 @@ class EnrollmentApiTests(TestCase):
         self.assertEqual(item['progress_percentage'], 0)
         self.assertEqual(item['last_lesson']['id'], str(self.lessons[0].id))
 
+    def test_course_is_flagged_unavailable_when_suspended(self, signing_key):
+        self.assertTrue(self.client.get('/api/enrollments/').data[0]['course']['is_available'])
+        Module.objects.create(course=self.course, title='Empty module', order=2)
+        self.assertFalse(self.client.get('/api/enrollments/').data[0]['course']['is_available'])
+        self.course.status = 'draft'
+        self.course.save()
+        Module.objects.filter(course=self.course, title='Empty module').delete()
+        self.assertFalse(self.client.get('/api/enrollments/').data[0]['course']['is_available'])
+
     def test_completing_a_lesson_updates_percentage(self, _):
         res = self.client.post(self.url, {'lesson_id': str(self.lessons[0].id), 'completed': True}, format='json')
         self.assertEqual(res.status_code, 200)

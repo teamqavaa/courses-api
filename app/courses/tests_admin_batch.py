@@ -21,7 +21,7 @@ from modules.models import Module
 from resources.models import Resource
 
 from .models import Course
-from .tests import ADMIN_ID, INSTRUCTOR_ID, OTHER_INSTRUCTOR_ID, STUDENT_ID, auth_client
+from .tests import ADMIN_ID, INSTRUCTOR_ID, OTHER_INSTRUCTOR_ID, STUDENT_ID, add_published_lesson, auth_client
 
 
 def png_bytes(size=(4, 4)):
@@ -224,12 +224,14 @@ class CourseAdminBatchTests(TestCase):
     def test_free_enrolment(self, _):
         free = Course.objects.create(category=self.category, title='Free', description='d', price='0',
                                      user_id=INSTRUCTOR_ID, status='published')
+        add_published_lesson(free)
         res = self.student.post(f'/api/courses/{free.slug}/enroll/')
         self.assertEqual(res.status_code, 201, res.data)
         self.assertTrue(Enrollment.objects.filter(user_id=STUDENT_ID, course=free).exists())
         self.assertEqual(self.student.post(f'/api/courses/{free.slug}/enroll/').status_code, 200)
 
     def test_paid_course_cannot_be_enrolled_for_free(self, _):
+        Lesson.objects.create(module=self.module, title='L', order=1)
         res = self.student.post(f'/api/courses/{self.course.slug}/enroll/')
         self.assertEqual(res.status_code, 400)
         self.assertEqual(res.data['code'], 'not_free')

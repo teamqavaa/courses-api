@@ -11,6 +11,7 @@ from rest_framework.test import APIClient
 from categories.models import Category
 from core.tests import USER_ID, FakeSigningKey, make_token
 from courses.models import Course
+from courses.tests import add_published_lesson
 from .models import Favorite
 
 OTHER_USER_ID = '00000000-0000-0000-0000-000000000002'
@@ -18,10 +19,12 @@ URL = '/api/favorites/'
 
 
 def create_course(title, category, status='published'):
-    return Course.objects.create(
+    course = Course.objects.create(
         category=category, title=title, description='desc', price='10.00',
         user_id='instructor', user_email='instructor@qavaa.com', status=status,
     )
+    add_published_lesson(course)
+    return course
 
 
 @patch('core.sso._jwks_client.get_signing_key_from_jwt', return_value=FakeSigningKey())
