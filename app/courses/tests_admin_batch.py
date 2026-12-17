@@ -103,6 +103,15 @@ class CourseAdminBatchTests(TestCase):
         res = self.instructor.post('/api/courses/', self._payload(description='x' * 5001), format='json')
         self.assertIn('description', res.data)
 
+    def test_longest_title_creates_course_with_full_slug(self, _):
+        """
+        This function checks that a 120-character title creates the course with a 120-character slug
+        """
+        title = 'Advanced Python ' + 'x' * 104
+        res = self.instructor.post('/api/courses/', self._payload(title=title), format='json')
+        self.assertEqual(res.status_code, 201, res.data)
+        self.assertEqual(len(res.data['slug']), 120)
+
     def test_free_course_and_negative_price(self, _):
         free = self.instructor.post('/api/courses/', self._payload(price='0'), format='json')
         self.assertEqual(free.status_code, 201)
