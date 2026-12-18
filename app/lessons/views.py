@@ -5,6 +5,7 @@ from rest_framework.response import Response
 from django_filters.rest_framework import DjangoFilterBackend
 
 from core.permissions import CanManageCourses, course_of, ensure_can_edit_course
+from courses.publishing import ensure_lesson_can_be_removed
 from lessons.models import Lesson
 from lessons.serializers import LessonDetailSerializer, LessonCreateUpdateSerializer
 
@@ -46,7 +47,17 @@ class LessonViewSet(viewsets.ModelViewSet):
     def perform_update(self, serializer):
         if serializer.validated_data.get('module'):
             ensure_can_edit_course(self.request.user, course_of(serializer.validated_data.get('module')))
+        lesson = serializer.instance
+        hidden = serializer.validated_data.get('is_published') is False
+        moved = 'module' in serializer.validated_data and serializer.validated_data['module'] != lesson.module
+        if hidden or moved:
+            ensure_lesson_can_be_removed(lesson)
         serializer.save()
+
+    def perform_destroy(self, instance):
+        # Cours publié : la dernière leçon d'un module visible ne peut pas disparaître
+        ensure_lesson_can_be_removed(instance)
+        instance.delete()
 
     def get_serializer_class(self):
         """

@@ -23,6 +23,14 @@ ADMIN_ID = '00000000-0000-0000-0000-00000000000c'
 STUDENT_ID = '00000000-0000-0000-0000-00000000000d'
 
 
+def add_published_lesson(course: Course, order: int = 90) -> Lesson:
+    """
+    This function gives a course a visible module with a visible lesson, so learners can see it once published
+    """
+    module = Module.objects.create(course=course, title=f'Module {order}', order=order)
+    return Lesson.objects.create(module=module, title=f'Lesson {order}', order=1)
+
+
 def auth_client(sub, roles, **claims):
     client = APIClient()
     token = make_token(sub=sub, roles=roles, email=f'{sub[-1]}@qavaa.com', **claims)
@@ -51,6 +59,8 @@ class CourseManagementTests(TestCase):
         self.published = self._course('Python publié', INSTRUCTOR_ID, 'published')
         self.draft = self._course('Brouillon instructeur', INSTRUCTOR_ID, 'draft')
         self.other_draft = self._course('Brouillon autre', OTHER_INSTRUCTOR_ID, 'review')
+        for course in (self.published, self.draft, self.other_draft):
+            add_published_lesson(course)
 
     def _course(self, title, owner, status):
         return Course.objects.create(
@@ -214,6 +224,7 @@ class CourseSearchTests(TestCase):
             description='Prototypage', price='10.00', user_id=INSTRUCTOR_ID, user_email='i@qavaa.com',
             instructor_name='Amara Odili', status='published',
         )
+        add_published_lesson(self.figma)
         self.js = Course.objects.create(
             category=self.dev, title='JavaScript moderne', description='Le DOM et fetch',
             price='10.00', user_id=INSTRUCTOR_ID, user_email='i@qavaa.com', status='published',
@@ -306,6 +317,7 @@ class CourseDetailPublicDataTests(TestCase):
             category=self.category, title='Public', description='d', price='5.00', status='published',
             user_id=INSTRUCTOR_ID, user_email='i@qavaa.com', user_roles=['instructor'], instructor_name='Amara',
         )
+        add_published_lesson(course)
         public = APIClient().get(f'/api/courses/{course.slug}/').data
         self.assertNotIn('user_email', public)
         self.assertNotIn('user_roles', public)

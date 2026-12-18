@@ -5,6 +5,7 @@ from rest_framework import serializers
 from core.video_urls import validate_video_url
 from files.services import file_url, store_upload, validate_image
 
+from courses import publishing
 from courses.models import Course
 from categories.models import Category
 from categories.serializers import CategorySerializer
@@ -38,6 +39,19 @@ class HybridFileField(serializers.FileField):
         return str(value)
 
 
+class MultilineCharField(serializers.CharField):
+    """
+    Multi-line text whose line breaks count as one character
+    """
+
+    def to_internal_value(self, data: object) -> str:
+        """
+        This function turns each two-character line break into one before the length is checked
+        """
+        # Un formulaire envoie « \r\n » pour un retour à la ligne que le compteur du front compte une seule fois
+        return super().to_internal_value(data).replace('\r\n', '\n')
+
+
 class CourseSerializer(serializers.ModelSerializer):
     # --- Relations en Lecture (GET) ---
     category_details = CategorySerializer(source="category", read_only=True)
@@ -67,9 +81,9 @@ class CourseSerializer(serializers.ModelSerializer):
     # Longueurs maximales (mêmes limites affichées par le formulaire du front)
     title = serializers.CharField(max_length=TITLE_MAX)
     subtitle = serializers.CharField(max_length=SUBTITLE_MAX, required=False, allow_blank=True)
-    description = serializers.CharField(max_length=DESCRIPTION_MAX)
-    prerequisites = serializers.CharField(max_length=LONG_TEXT_MAX, required=False, allow_blank=True)
-    target_audience = serializers.CharField(max_length=LONG_TEXT_MAX, required=False, allow_blank=True)
+    description = MultilineCharField(max_length=DESCRIPTION_MAX)
+    prerequisites = MultilineCharField(max_length=LONG_TEXT_MAX, required=False, allow_blank=True)
+    target_audience = MultilineCharField(max_length=LONG_TEXT_MAX, required=False, allow_blank=True)
     price = serializers.DecimalField(max_digits=10, decimal_places=2, min_value=Decimal("0"))
     discount_price = serializers.DecimalField(
         max_digits=10, decimal_places=2, min_value=Decimal("0"), required=False, default=Decimal("0.00")
@@ -250,6 +264,7 @@ class CourseManageSerializer(serializers.ModelSerializer):
     category_details = CategorySerializer(source="category", read_only=True)
     modules_count = serializers.SerializerMethodField()
     lessons_count = serializers.SerializerMethodField()
+    publish_issues = serializers.SerializerMethodField()
 
     class Meta:
         model = Course
@@ -259,6 +274,7 @@ class CourseManageSerializer(serializers.ModelSerializer):
             "title",
             "subtitle",
             "status",
+            "publish_issues",
             "level",
             "language",
             "price",
@@ -280,6 +296,12 @@ class CourseManageSerializer(serializers.ModelSerializer):
 
     def get_lessons_count(self, obj) -> int:
         return sum(len(module.lessons.all()) for module in obj.modules.all())
+
+    def get_publish_issues(self, obj: Course) -> list[str]:
+        """
+        This function lists what stops the course from being published, shown as a warning on the manage screen
+        """
+        return publishing.publish_issues(obj)
 
 
 class CourseSearchSerializer(serializers.ModelSerializer):

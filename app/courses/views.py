@@ -11,6 +11,12 @@ from core.ordering import ReorderSerializer, apply_order
 from core.permissions import CanManageCourses, ensure_can_edit_course
 from core.sso import OptionalSSOAuthentication
 from courses.models import Course
+from courses.publishing import (
+    ensure_new_course_status,
+    ensure_status_change_allowed,
+    is_learner_ready,
+    learner_ready_filter,
+)
 from enrollments.models import Enrollment
 from modules.models import Module
 from .serializers import CourseManageSerializer, CourseSearchSerializer, CourseSerializer, CourseStatusSerializer
@@ -75,20 +81,25 @@ class CourseViewSet(viewsets.ModelViewSet):
         user = self.request.user
         if getattr(user, 'is_admin', False):
             return queryset
+        # Apprenants : seulement les cours publiés dont chaque module visible a une leçon visible
         if getattr(user, 'is_instructor', False):
-            return queryset.filter(Q(status='published') | Q(user_id=str(user.id)))
-        return queryset.filter(status='published')
+            return queryset.filter(learner_ready_filter() | Q(user_id=str(user.id)))
+        return queryset.filter(learner_ready_filter())
 
     def _check_status_allowed(self, new_status):
         if new_status and new_status not in INSTRUCTOR_STATUSES and not self.request.user.is_admin:
             raise PermissionDenied("Only an administrator can publish a course.")
 
     def perform_create(self, serializer):
-        self._check_status_allowed(serializer.validated_data.get('status'))
+        new_status = serializer.validated_data.get('status')
+        self._check_status_allowed(new_status)
+        ensure_new_course_status(new_status)
         serializer.save()
 
     def perform_update(self, serializer):
-        self._check_status_allowed(serializer.validated_data.get('status'))
+        new_status = serializer.validated_data.get('status')
+        self._check_status_allowed(new_status)
+        ensure_status_change_allowed(serializer.instance, new_status)
         extra = {}
         user = self.request.user
         # Cours créés avant le champ instructor_name : complété quand le propriétaire le modifie
@@ -159,7 +170,7 @@ class CourseViewSet(viewsets.ModelViewSet):
             return Response({'query': query, 'count': 0, 'results': []})
 
         terms = query.split()[:8]
-        matching = Course.objects.filter(status='published')
+        matching = Course.objects.filter(learner_ready_filter())
         for term in terms:
             matching = matching.filter(_search_filter(term))
 
@@ -192,6 +203,7 @@ class CourseViewSet(viewsets.ModelViewSet):
         serializer = CourseStatusSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         self._check_status_allowed(serializer.validated_data['status'])
+        ensure_status_change_allowed(course, serializer.validated_data['status'])
 
         course.status = serializer.validated_data['status']
         course.save(update_fields=['status', 'updated_at'])
@@ -205,7 +217,7 @@ class CourseViewSet(viewsets.ModelViewSet):
         sans panier ni paiement. Idempotent : 200 si déjà inscrit, 201 à la création.
         """
         course = self.get_object()
-        if course.status != 'published':
+        if not is_learner_ready(course):
             return Response({'detail': 'This course is not available yet.'}, status=status.HTTP_400_BAD_REQUEST)
         effective_price = course.discount_price if course.discount_price and course.discount_price > 0 else course.price
         if effective_price > 0:

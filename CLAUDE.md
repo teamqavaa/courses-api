@@ -42,6 +42,28 @@ Champs de la page détail (front `/courses/<slug>`) :
 Pour protéger une nouvelle ressource rattachée à un cours : `permission_classes = [CanManageCourses]`
 et `ensure_can_edit_course(request.user, course_of(objet))` dans `perform_create` / `perform_update`.
 
+## Règles de publication (`courses/publishing.py`)
+
+Un cours n'est **soumis** (`review`) ou **publié** que si : au moins un module visible (`is_published`), et
+**chaque** module visible contient au moins une leçon visible. Les modules et leçons masqués ne comptent pas.
+
+| Cas | Réponse |
+|---|---|
+| Création directe en `review` / `published` (le cours n'a encore aucun module) | `400 {"status": [NEW_COURSE_MESSAGE]}` |
+| Passage à `review` / `published` (`POST …/status/` ou `PATCH` du cours) d'un cours incomplet | `400 {"status": [...]}` : *Add at least one module…* ou *Add a lesson first to these modules: …* (titres des modules vides) |
+| Ré-enregistrement d'un cours déjà dans ce statut | pas de nouveau contrôle |
+| Cours publié : nouveau module | enregistré **masqué** tant qu'il n'a pas de leçon |
+| Cours publié : rendre visible un module vide | `400 {"is_published": ["Add a lesson first…"]}` |
+| Cours publié : masquer, déplacer ou supprimer la dernière leçon visible d'un module visible | `400 {"detail": "… add a lesson first, or hide the module."}` |
+| Cours publié : masquer ou supprimer son dernier module visible avec des leçons | `400 {"detail": "… or move the course back to draft."}` |
+
+Côté apprenant, `learner_ready_filter()` remplace `status='published'` : catalogue (liste, détail), recherche,
+favoris et inscription gratuite ne montrent que les cours publiés **complets**. Un cours publié incomplet
+(créé avant ces règles) reste visible par son auteur et les admins ; `GET /api/courses/manage/` renvoie
+`publish_issues` (liste vide = cours complet) pour l'afficher en avertissement.
+Tests : `courses/tests_publishing.py` ; `add_published_lesson()` (`courses/tests.py`) donne une leçon aux cours
+publiés des autres tests.
+
 ## Fichiers, règles de saisie et ordre du programme
 
 - **Fichiers stockés en base** (`files/`, modèle `StoredFile`) : le disque de Cloud Run est éphémère.
