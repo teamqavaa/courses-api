@@ -84,8 +84,10 @@ jobs:
             EMAIL_HOST_USER=${{ secrets.EMAIL_HOST_USER }}
             EMAIL_HOST_PASSWORD=${{ secrets.EMAIL_HOST_PASSWORD }}
             DEFAULT_FROM_EMAIL=${{ secrets.DEFAULT_FROM_EMAIL }}
+            PISTON_URL=${{ secrets.PISTON_URL }}
           # min-instances=1 : l'accueil du site appelle cette API, pas de démarrage à froid
-          flags: '--add-cloudsql-instances=${{ secrets.CLOUD_SQL_CONNECTION_NAME }} --allow-unauthenticated --min-instances=1 --cpu-boost'
+          # Direct VPC egress (sous-réseau default d'europe-west1) : joindre Piston sur l'IP interne de sa VM
+          flags: '--add-cloudsql-instances=${{ secrets.CLOUD_SQL_CONNECTION_NAME }} --allow-unauthenticated --min-instances=1 --cpu-boost --network=default --subnet=default --vpc-egress=private-ranges-only'
 
       - name: Show Service URL
         run: |
