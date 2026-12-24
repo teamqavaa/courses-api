@@ -21,7 +21,7 @@ from modules.models import Module
 from resources.models import Resource
 
 from .models import Course
-from .tests import ADMIN_ID, INSTRUCTOR_ID, OTHER_INSTRUCTOR_ID, STUDENT_ID, auth_client
+from .tests import ADMIN_ID, INSTRUCTOR_ID, OTHER_INSTRUCTOR_ID, STUDENT_ID, add_published_lesson, auth_client
 
 
 def png_bytes(size=(4, 4)):
@@ -102,6 +102,81 @@ class CourseAdminBatchTests(TestCase):
         self.assertIn('title', res.data)
         res = self.instructor.post('/api/courses/', self._payload(description='x' * 5001), format='json')
         self.assertIn('description', res.data)
+
+    def test_line_breaks_count_as_one_character(self, signing_key):
+        """
+        This function checks that texts at their limit are saved in full when sent with two-character line breaks
+        """
+        limits = {'description': 5000, 'prerequisites': 2000, 'target_audience': 2000}
+        texts = {field: ('x' * 99 + '\n') * (limit // 100 - 1) + 'x' * 100 for field, limit in limits.items()}
+        sent = {field: text.replace('\n', '\r\n') for field, text in texts.items()}
+        for body_format in ('json', 'multipart'):
+            title = f'Line breaks {body_format}'
+            res = self.instructor.post('/api/courses/', self._payload(title=title, **sent), format=body_format)
+            self.assertEqual(res.status_code, 201, res.data)
+            course = Course.objects.get(pk=res.data['id'])
+            for field, limit in limits.items():
+                self.assertEqual(getattr(course, field), texts[field])
+                self.assertEqual(len(texts[field]), limit)
+
+        for field, text in sent.items():
+            res = self.instructor.post('/api/courses/', self._payload(**{field: text + 'x'}), format='json')
+            self.assertEqual(res.status_code, 400)
+            self.assertIn(field, res.data)
+
+    def test_courses_with_the_same_title_get_numbered_slugs(self, signing_key):
+        """
+        This function checks that a title already used creates the course with the next free slug
+        """
+        slugs = []
+        for title in ('Same title', 'Same title', 'same  TITLE!'):
+            res = self.instructor.post('/api/courses/', self._payload(title=title), format='json')
+            self.assertEqual(res.status_code, 201, res.data)
+            slugs.append(res.data['slug'])
+        self.assertEqual(slugs, ['same-title', 'same-title-2', 'same-title-3'])
+
+    def test_slug_of_reserved_or_non_latin_titles(self, signing_key):
+        """
+        This function checks that a slug is never an API route name and never empty
+        """
+        for title, slug in (('Manage', 'manage-2'), ('Search', 'search-2'), ('\u0628\u0631\u0645\u062c\u0629', 'course')):
+            res = self.instructor.post('/api/courses/', self._payload(title=title), format='json')
+            self.assertEqual(res.status_code, 201, res.data)
+            self.assertEqual(res.data['slug'], slug)
+
+    def test_renaming_a_course_keeps_its_slug(self, signing_key):
+        """
+        This function checks that taking the title of another course neither fails nor changes the link
+        """
+        self.instructor.post('/api/courses/', self._payload(title='First'), format='json')
+        self.instructor.post('/api/courses/', self._payload(title='Second'), format='json')
+        res = self.instructor.patch('/api/courses/second/', {'title': 'First'}, format='json')
+        self.assertEqual(res.status_code, 200, res.data)
+        self.assertEqual(res.data['slug'], 'second')
+
+    def test_title_and_subtitle_at_their_limit_are_saved_in_full(self, signing_key):
+        """
+        This function checks that a title of 120 and a subtitle of 200 characters are saved in full, even twice
+        """
+        title, subtitle = 'word ' * 23 + 'title', 'word ' * 38 + 'a subtitle'
+        self.assertEqual((len(title), len(subtitle)), (120, 200))
+        for slug_length in (120, 122):
+            res = self.instructor.post('/api/courses/', self._payload(title=title, subtitle=subtitle), format='json')
+            self.assertEqual(res.status_code, 201, res.data)
+            course = Course.objects.get(pk=res.data['id'])
+            self.assertEqual((course.title, course.subtitle, len(course.slug)), (title, subtitle, slug_length))
+        res = self.instructor.post('/api/courses/', self._payload(subtitle=subtitle + 'x'), format='json')
+        self.assertEqual(res.status_code, 400)
+        self.assertIn('subtitle', res.data)
+
+    def test_longest_title_creates_course_with_full_slug(self, _):
+        """
+        This function checks that a 120-character title creates the course with a 120-character slug
+        """
+        title = 'Advanced Python ' + 'x' * 104
+        res = self.instructor.post('/api/courses/', self._payload(title=title), format='json')
+        self.assertEqual(res.status_code, 201, res.data)
+        self.assertEqual(len(res.data['slug']), 120)
 
     def test_free_course_and_negative_price(self, _):
         free = self.instructor.post('/api/courses/', self._payload(price='0'), format='json')
@@ -215,12 +290,14 @@ class CourseAdminBatchTests(TestCase):
     def test_free_enrolment(self, _):
         free = Course.objects.create(category=self.category, title='Free', description='d', price='0',
                                      user_id=INSTRUCTOR_ID, status='published')
+        add_published_lesson(free)
         res = self.student.post(f'/api/courses/{free.slug}/enroll/')
         self.assertEqual(res.status_code, 201, res.data)
         self.assertTrue(Enrollment.objects.filter(user_id=STUDENT_ID, course=free).exists())
         self.assertEqual(self.student.post(f'/api/courses/{free.slug}/enroll/').status_code, 200)
 
     def test_paid_course_cannot_be_enrolled_for_free(self, _):
+        Lesson.objects.create(module=self.module, title='L', order=1)
         res = self.student.post(f'/api/courses/{self.course.slug}/enroll/')
         self.assertEqual(res.status_code, 400)
         self.assertEqual(res.data['code'], 'not_free')

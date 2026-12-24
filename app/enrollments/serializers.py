@@ -1,6 +1,7 @@
 # app/enrollments/serializers.py
 from rest_framework import serializers
 from courses.models import Course
+from courses.publishing import is_learner_ready
 from courses.serializers import CourseSerializer
 from .models import Enrollment, LessonProgress
 from .services import course_lessons
@@ -32,17 +33,24 @@ class EnrollmentSerializer(serializers.ModelSerializer):
 class EnrollmentCourseSerializer(serializers.ModelSerializer):
     """Résumé d'un cours pour le dashboard (sans le programme complet)."""
     category = serializers.SerializerMethodField()
+    is_available = serializers.SerializerMethodField()
 
     class Meta:
         model = Course
         fields = [
             'id', 'slug', 'title', 'subtitle', 'description', 'thumbnail', 'level',
-            'language', 'average_rating', 'user_email', 'category',
+            'language', 'average_rating', 'user_email', 'category', 'is_available',
         ]
         read_only_fields = fields
 
     def get_category(self, obj) -> dict:
         return {'name': obj.category.name, 'slug': obj.category.slug}
+
+    def get_is_available(self, obj: Course) -> bool:
+        """
+        This function tells whether the course can be followed now (published and complete), else it is suspended
+        """
+        return is_learner_ready(obj)
 
 
 class DashboardEnrollmentSerializer(serializers.ModelSerializer):

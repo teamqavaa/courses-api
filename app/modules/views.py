@@ -5,6 +5,7 @@ from django_filters.rest_framework import DjangoFilterBackend
 
 from core.ordering import ReorderSerializer, apply_order
 from core.permissions import CanManageCourses, course_of, ensure_can_edit_course
+from courses.publishing import ensure_module_can_be_removed, ensure_module_can_be_shown
 from lessons.models import Lesson
 
 from modules.models import Module
@@ -41,13 +42,29 @@ class ModuleViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         # Un instructeur n'ajoute du contenu qu'à ses propres cours
-        ensure_can_edit_course(self.request.user, course_of(serializer.validated_data.get('course')))
+        course = course_of(serializer.validated_data.get('course'))
+        ensure_can_edit_course(self.request.user, course)
+        # Cours publié : un nouveau module reste masqué tant qu'il n'a pas de leçon
+        if course.status == 'published':
+            serializer.save(is_published=False)
+            return
         serializer.save()
 
     def perform_update(self, serializer):
         if serializer.validated_data.get('course'):
             ensure_can_edit_course(self.request.user, course_of(serializer.validated_data.get('course')))
+        module = serializer.instance
+        visible = serializer.validated_data.get('is_published')
+        if visible is True and not module.is_published:
+            ensure_module_can_be_shown(module)
+        if visible is False and module.is_published:
+            ensure_module_can_be_removed(module)
         serializer.save()
+
+    def perform_destroy(self, instance):
+        # Cours publié : son dernier module avec des leçons ne peut pas disparaître
+        ensure_module_can_be_removed(instance)
+        instance.delete()
 
     def get_serializer_class(self):
         """
