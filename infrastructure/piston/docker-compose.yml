@@ -6,8 +6,8 @@ services:
     container_name: contents-lab-piston
     restart: unless-stopped
     privileged: true
-    mem_limit: 512m
-    memswap_limit: 512m
+    mem_limit: 1536m
+    memswap_limit: 1536m
     cpus: 1.0
     ports:
       - "${PISTON_HOST_PORT:-2000}:2000"

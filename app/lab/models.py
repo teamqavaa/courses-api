@@ -132,6 +132,8 @@ class LabObjective(models.Model):
     content = models.TextField()
     hint = models.TextField(blank=True, null=True)
     starter_code = models.TextField(blank=True, default='')
+    # Vérifications de « Run tests » (lab/checks.py). null = jamais définies, [] = aucune voulue par l'auteur
+    checks = models.JSONField(null=True, blank=True, default=None)
 
     class Meta:
         ordering = ['order']

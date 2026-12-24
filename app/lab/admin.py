@@ -34,7 +34,7 @@ class SkillAdmin(admin.ModelAdmin):
 class LabObjectiveInline(admin.TabularInline):
     model = LabObjective
     extra = 0
-    fields = ['order', 'title', 'content', 'hint', 'starter_code']
+    fields = ['order', 'title', 'content', 'hint', 'starter_code', 'checks']
 
 
 @admin.register(Lab)

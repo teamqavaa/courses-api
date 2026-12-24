@@ -1,6 +1,7 @@
 import json
 from rest_framework import serializers
 
+from .checks import MAX_CHECKS
 from .models import (
     Lab,
     LabObjective,
@@ -63,6 +64,9 @@ class SkillDetailSerializer(SkillSerializer):
 
 
 class LabObjectiveSerializer(serializers.ModelSerializer):
+    # Seul le nombre de vérifications est public : `checks` contient les réponses attendues
+    checks_count = serializers.SerializerMethodField()
+
     class Meta:
         model = LabObjective
         fields = [
@@ -72,7 +76,16 @@ class LabObjectiveSerializer(serializers.ModelSerializer):
             'content',
             'hint',
             'starter_code',
+            'checks_count',
         ]
+
+    def get_checks_count(self, obj) -> int:
+        return len((obj.checks or [])[:MAX_CHECKS])
+
+
+class LabObjectiveManageSerializer(LabObjectiveSerializer):
+    class Meta(LabObjectiveSerializer.Meta):
+        fields = LabObjectiveSerializer.Meta.fields + ['checks']
 
 
 class LabSerializer(serializers.ModelSerializer):
@@ -105,6 +118,7 @@ class LabSerializer(serializers.ModelSerializer):
 
 class LabManageSerializer(LabSerializer):
     """Lab vu par son auteur ou un admin : ajoute l'email de l'auteur et le nombre d'étapes."""
+    objectives = LabObjectiveManageSerializer(many=True, read_only=True)
     objectives_count = serializers.SerializerMethodField()
 
     class Meta(LabSerializer.Meta):
@@ -112,6 +126,21 @@ class LabManageSerializer(LabSerializer):
 
     def get_objectives_count(self, obj):
         return len(obj.objectives.all())
+
+
+class LabCheckSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=200)
+    expected = serializers.CharField(max_length=5000, trim_whitespace=False)
+    code = serializers.CharField(required=False, allow_blank=True, max_length=5000, trim_whitespace=False)
+    stdin = serializers.CharField(required=False, allow_blank=True, max_length=5000, trim_whitespace=False)
+    hint = serializers.CharField(required=False, allow_blank=True, max_length=1000)
+
+    def validate(self, attrs):
+        # En PATCH (partial), DRF n'impose plus les champs requis des listes imbriquées
+        for field in ('name', 'expected'):
+            if not attrs.get(field):
+                raise serializers.ValidationError({field: 'This field is required.'})
+        return attrs
 
 
 class LabObjectiveWriteSerializer(serializers.Serializer):
@@ -122,6 +151,8 @@ class LabObjectiveWriteSerializer(serializers.Serializer):
     content = serializers.CharField()
     hint = serializers.CharField(required=False, allow_blank=True, allow_null=True)
     starter_code = serializers.CharField(required=False, allow_blank=True, default='')
+    # Absent : les vérifications existantes sont conservées
+    checks = LabCheckSerializer(many=True, required=False, max_length=MAX_CHECKS)
 
 
 class LabWriteSerializer(serializers.ModelSerializer):
@@ -196,6 +227,8 @@ class LabWriteSerializer(serializers.ModelSerializer):
                 'hint': data.get('hint') or None,
                 'starter_code': data.get('starter_code') or '',
             }
+            if 'checks' in data:
+                values['checks'] = [dict(check) for check in data['checks']]
             objective = existing.get(data.get('id'))
             if objective is None:
                 objective = LabObjective.objects.create(lab=lab, **values)
@@ -272,7 +305,27 @@ class ExecuteRequestSerializer(serializers.Serializer):
     language = serializers.ChoiceField(choices=Lab.Language.choices)
     version = serializers.CharField(max_length=50)
     filename = serializers.CharField(max_length=255)
-    code = serializers.CharField(max_length=100000)
+    code = serializers.CharField(max_length=100000, trim_whitespace=False)
+
+
+class CheckRequestSerializer(serializers.Serializer):
+    objective_id = serializers.UUIDField()
+    code = serializers.CharField(max_length=100000, trim_whitespace=False)
+
+
+class CheckResultSerializer(serializers.Serializer):
+    name = serializers.CharField()
+    passed = serializers.BooleanField()
+    expected = serializers.CharField()
+    actual = serializers.CharField()
+    error = serializers.CharField()
+    hint = serializers.CharField()
+
+
+class CheckResponseSerializer(serializers.Serializer):
+    passed = serializers.IntegerField()
+    total = serializers.IntegerField()
+    results = CheckResultSerializer(many=True)
 
 
 class ExecuteResponseSerializer(serializers.Serializer):
@@ -307,6 +360,8 @@ class UserProgressSerializer(serializers.ModelSerializer):
 
 
 __all__ = [
+    'CheckRequestSerializer',
+    'CheckResponseSerializer',
     'ExecuteErrorSerializer',
     'ExecuteRequestSerializer',
     'ExecuteResponseSerializer',
