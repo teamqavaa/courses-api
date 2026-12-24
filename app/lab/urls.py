@@ -1,6 +1,7 @@
 from django.urls import path
 
 from .views import (
+    check_code,
     complete_session,
     execute_code,
     heartbeat_session,
@@ -49,6 +50,7 @@ urlpatterns = [
         reset_session,
         name='lab-session-reset',
     ),
+    path('sessions/<uuid:lab_id>/check/', check_code, name='lab-session-check'),
     path('execute/', execute_code, name='lab-execute'),
     path('progress/', progress_list, name='lab-progress-list'),
     path('progress/<uuid:lab_id>/', progress_detail, name='lab-progress-detail'),

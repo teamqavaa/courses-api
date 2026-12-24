@@ -1,4 +1,4 @@
-from .execution import execute_code
+from .execution import check_code, execute_code
 from .labs import lab_detail, lab_list, lab_manage, lab_status
 from .progress import progress_detail, progress_list
 from .sessions import (
@@ -12,6 +12,7 @@ from .skills import skill_detail, skill_labs, skill_list
 from .stats import lab_stats
 
 __all__ = [
+    'check_code',
     'complete_session',
     'execute_code',
     'heartbeat_session',

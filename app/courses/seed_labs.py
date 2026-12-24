@@ -43,6 +43,25 @@ COURSE_LABS = [
                     'print(missing_fields({"title": "React", "email": "", "price": 10}))\n'
                     'print(missing_fields({"title": "React", "email": "a@b.co", "price": 10}))\n'
                 ),
+                'checks': [
+                    {
+                        'name': 'Finds an empty field',
+                        'code': 'print(missing_fields({"title": "A", "email": "", "price": 1}))',
+                        'expected': "['email']",
+                        'hint': 'An empty string is falsy: not payload.get(field) is True.',
+                    },
+                    {
+                        'name': 'Finds absent fields in the order of REQUIRED',
+                        'code': 'print(missing_fields({"email": "a@b.co"}))',
+                        'expected': "['title', 'price']",
+                        'hint': 'Loop over REQUIRED, not over the payload.',
+                    },
+                    {
+                        'name': 'Accepts a complete payload',
+                        'code': 'print(missing_fields({"title": "A", "email": "a@b.co", "price": 1}))',
+                        'expected': '[]',
+                    },
+                ],
             },
             {
                 'title': 'Validate field types',
@@ -61,6 +80,31 @@ COURSE_LABS = [
                     'print(validate({"title": "React", "email": "nope", "price": -5}))\n'
                     'print(validate({"title": "React", "email": "a@b.co", "price": 49.9}))\n'
                 ),
+                'checks': [
+                    {
+                        'name': 'Rejects a negative price',
+                        'code': 'print(validate({"email": "a@b.co", "price": -5}))',
+                        'expected': "{'price': 'Must be a positive number.'}",
+                        'hint': 'The price must be greater than 0.',
+                    },
+                    {
+                        'name': 'Rejects an email without @',
+                        'code': 'print(validate({"email": "nope", "price": 5}))',
+                        'expected': "{'email': 'Enter a valid email address.'}",
+                        'hint': 'Use "@" in value.',
+                    },
+                    {
+                        'name': 'Rejects a price that is not a number',
+                        'code': 'print(validate({"email": "a@b.co", "price": "ten"}))',
+                        'expected': "{'price': 'Must be a positive number.'}",
+                        'hint': 'Check the type with isinstance before comparing.',
+                    },
+                    {
+                        'name': 'Accepts valid fields',
+                        'code': 'print(validate({"email": "a@b.co", "price": 49.9}))',
+                        'expected': '{}',
+                    },
+                ],
             },
             {
                 'title': 'Return an API response',
@@ -80,6 +124,26 @@ COURSE_LABS = [
                     'print(create_course({"title": "React", "price": 10}))\n'
                     'print(create_course({"title": "  React ", "email": "a@b.co", "price": 10}))\n'
                 ),
+                'checks': [
+                    {
+                        'name': 'Returns 400 with the missing fields',
+                        'code': 'print(create_course({"title": "React", "price": 10}))',
+                        'expected': "(400, {'email': 'This field is required.'})",
+                        'hint': 'Return early when a required field is missing.',
+                    },
+                    {
+                        'name': 'Returns 201 and trims the title',
+                        'code': 'print(create_course({"title": "  Vue ", "email": "a@b.co", "price": 10}))',
+                        'expected': "(201, {'title': 'Vue', 'email': 'a@b.co', 'price': 10})",
+                        'hint': 'Build the cleaned payload with title.strip().',
+                    },
+                    {
+                        'name': 'Returns 400 for an invalid price',
+                        'code': 'print(create_course({"title": "React", "email": "a@b.co", "price": -1})[0])',
+                        'expected': '400',
+                        'hint': 'Reuse the type checks of step 2.',
+                    },
+                ],
             },
         ],
     },
@@ -119,6 +183,26 @@ COURSE_LABS = [
                     '    return []\n\n\n'
                     'print(parse(DOCKERFILE))\n'
                 ),
+                'checks': [
+                    {
+                        'name': 'Parses the sample Dockerfile',
+                        'code': 'print(len(parse(DOCKERFILE)))',
+                        'expected': '3',
+                        'hint': 'Empty lines and comments are not instructions.',
+                    },
+                    {
+                        'name': 'Upper-cases the instruction',
+                        'code': 'print(parse("copy . /app"))',
+                        'expected': "[('COPY', '. /app')]",
+                        'hint': 'Call .upper() on the first part only.',
+                    },
+                    {
+                        'name': 'Skips comments and empty lines',
+                        'code': 'print(parse("# note\\n\\nFROM nginx\\n"))',
+                        'expected': "[('FROM', 'nginx')]",
+                        'hint': 'Strip each line, then skip it when empty or starting with "#".',
+                    },
+                ],
             },
             {
                 'title': 'Flag unpinned base images',
@@ -139,6 +223,31 @@ COURSE_LABS = [
                     '    return []\n\n\n'
                     'print(unpinned_images(INSTRUCTIONS))\n'
                 ),
+                'checks': [
+                    {
+                        'name': 'Flags the latest tag',
+                        'code': 'print(unpinned_images([("FROM", "python:latest")]))',
+                        'expected': "['python:latest']",
+                        'hint': '"latest" is not a fixed version.',
+                    },
+                    {
+                        'name': 'Flags an image without a tag',
+                        'code': 'print(unpinned_images([("FROM", "nginx")]))',
+                        'expected': "['nginx']",
+                        'hint': 'No ":" means no tag.',
+                    },
+                    {
+                        'name': 'Accepts a pinned image',
+                        'code': 'print(unpinned_images([("FROM", "node:20-alpine")]))',
+                        'expected': '[]',
+                    },
+                    {
+                        'name': 'Ignores other instructions',
+                        'code': 'print(unpinned_images([("RUN", "echo hello")]))',
+                        'expected': '[]',
+                        'hint': 'Only look at the FROM instructions.',
+                    },
+                ],
             },
             {
                 'title': 'Report every issue',
@@ -160,6 +269,20 @@ COURSE_LABS = [
                     '    return sorted(issues)\n\n\n'
                     'print(lint(INSTRUCTIONS))\n'
                 ),
+                'checks': [
+                    {
+                        'name': 'Reports both issues, sorted',
+                        'code': 'print(lint([("FROM", "python:latest"), ("CMD", "x")]))',
+                        'expected': "['Add a non-root USER', 'Pin the base image python:latest']",
+                        'hint': 'Add one message per problem, then sort.',
+                    },
+                    {
+                        'name': 'Accepts a clean Dockerfile',
+                        'code': 'print(lint([("FROM", "python:3.12"), ("USER", "app")]))',
+                        'expected': '[]',
+                        'hint': 'Only report USER when no USER instruction exists.',
+                    },
+                ],
             },
         ],
     },
@@ -193,6 +316,20 @@ COURSE_LABS = [
                     '}\n\n'
                     'console.log(spacingScale(4, 6));\n'
                 ),
+                'checks': [
+                    {
+                        'name': 'Builds a scale of 4',
+                        'code': 'console.log(JSON.stringify(spacingScale(4, 6)));',
+                        'expected': '[4,8,12,16,20,24]',
+                        'hint': 'Each value is base * (index + 1).',
+                    },
+                    {
+                        'name': 'Works with another base',
+                        'code': 'console.log(JSON.stringify(spacingScale(8, 3)));',
+                        'expected': '[8,16,24]',
+                        'hint': 'Use the base and steps parameters, not fixed values.',
+                    },
+                ],
             },
             {
                 'title': 'Compute a hug-contents frame',
@@ -209,6 +346,20 @@ COURSE_LABS = [
                     '}\n\n'
                     'console.log(hugWidth([40, 64, 40], 8, 12));\n'
                 ),
+                'checks': [
+                    {
+                        'name': 'Adds children, gaps and padding',
+                        'code': 'console.log(hugWidth([40, 64, 40], 8, 12));',
+                        'expected': '184',
+                        'hint': 'There is one gap less than children.',
+                    },
+                    {
+                        'name': 'Has no gap with a single child',
+                        'code': 'console.log(hugWidth([50], 8, 10));',
+                        'expected': '70',
+                        'hint': 'Use gap * (children - 1).',
+                    },
+                ],
             },
             {
                 'title': 'Export design tokens',
@@ -226,6 +377,19 @@ COURSE_LABS = [
                     '}\n\n'
                     'console.log(toTokens([4, 8, 12]));\n'
                 ),
+                'checks': [
+                    {
+                        'name': 'Names and values the tokens',
+                        'code': 'console.log(JSON.stringify(toTokens([4, 8])));',
+                        'expected': '{"space-1":"4px","space-2":"8px"}',
+                        'hint': 'The index starts at 1 and the value ends with px.',
+                    },
+                    {
+                        'name': 'Handles an empty scale',
+                        'code': 'console.log(JSON.stringify(toTokens([])));',
+                        'expected': '{}',
+                    },
+                ],
             },
         ],
     },
@@ -258,6 +422,20 @@ COURSE_LABS = [
                     '    return 0\n\n\n'
                     'print(cac(5000, 40))\n'
                 ),
+                'checks': [
+                    {
+                        'name': 'Divides spend by customers',
+                        'code': 'print(float(cac(5000, 40)))',
+                        'expected': '125.0',
+                        'hint': 'spend / new_customers.',
+                    },
+                    {
+                        'name': 'Rounds to 2 decimals',
+                        'code': 'print(cac(1000, 3))',
+                        'expected': '333.33',
+                        'hint': 'round(value, 2).',
+                    },
+                ],
             },
             {
                 'title': 'Calculate the LTV',
@@ -273,6 +451,20 @@ COURSE_LABS = [
                     '    return 0\n\n\n'
                     'print(ltv(40, 0.8, 0.02))\n'
                 ),
+                'checks': [
+                    {
+                        'name': 'Computes the lifetime value',
+                        'code': 'print(float(ltv(40, 0.8, 0.02)))',
+                        'expected': '1600.0',
+                        'hint': 'arpu * gross_margin / monthly_churn.',
+                    },
+                    {
+                        'name': 'Rounds to 2 decimals',
+                        'code': 'print(ltv(50, 0.7, 0.03))',
+                        'expected': '1166.67',
+                        'hint': 'round(value, 2).',
+                    },
+                ],
             },
             {
                 'title': 'Rank the acquisition channels',
@@ -289,6 +481,13 @@ COURSE_LABS = [
                     'for name, (spend, customers) in CHANNELS.items():\n'
                     '    print(name)\n'
                 ),
+                'checks': [
+                    {
+                        'name': 'Prints every channel, best ratio first',
+                        'expected': 'SEO 12.8 keep\nAds 3.2 keep\nEvents 1.1 cut',
+                        'hint': 'Compute every ratio first, sort, then print.',
+                    },
+                ],
             },
         ],
     },
@@ -313,6 +512,13 @@ def ensure_seed_lab(lab_data, steps):
         LabObjective.objects.bulk_create(
             LabObjective(lab=lab, order=order, **step) for order, step in enumerate(steps, start=1)
         )
+    else:
+        # Labs créés avant « Run tests » : vérifications ajoutées si l'auteur n'en a jamais défini
+        # et que le code de départ de l'étape est resté celui de la démonstration
+        for step in steps:
+            lab.objectives.filter(
+                title=step['title'], starter_code=step['starter_code'], checks__isnull=True,
+            ).update(checks=step['checks'])
     return lab
 
 

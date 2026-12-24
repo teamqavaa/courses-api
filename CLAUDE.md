@@ -83,10 +83,15 @@ Auteur d'un lab : `user_id` (`sub`), `user_email`, `author_name` ; vide pour les
 
 `POST /api/sessions/<uuid>/complete/` émet `activity_completed(sender=Lab, user_id, lab, score=None)` après avoir
 marqué la session et `UserProgress` terminées (réponse inchangée : `200 {"ok": true}`). `uncomplete/` et `reset/`
-n'émettent rien. ⚠ `complete/` **fait confiance au front** : il ne vérifie pas que les étapes sont réussies, et
-`LabObjective` n'a aucun critère de réussite. Correction envisagée (non faite) : champ `LabObjective.tests`
-(`[{stdin, expected}]`) et route `POST /api/sessions/<uuid>/verify/` exécutant le code avec Piston avant de
-marquer le lab terminé. Tests : `lab/tests/test_signal.py`, `enrollments/tests_lab_completion.py`.
+n'émettent rien. ⚠ `complete/` **fait confiance au front** : il n'exige pas
+que les vérifications des étapes soient réussies. Tests : `lab/tests/test_signal.py`, `enrollments/tests_lab_completion.py`.
+
+**« Run tests »** (`lab/checks.py`) : `LabObjective.checks` = `[{name, expected, code?, stdin?, hint?}]` (10 au plus).
+`code` est ajouté après celui de l'apprenant et seule sa sortie est comparée ; sans `code`, toute la sortie l'est.
+`POST /api/sessions/<uuid>/check/ {objective_id, code}` → `{passed, total, results}` ; même limite que `execute/`
+(10/min) ; Piston injoignable = `502`, jamais un test échoué. Les apprenants ne reçoivent que `checks_count`
+(les réponses attendues sont dans `checks`, réservé à l'auteur et aux admins). `null` = jamais définies (complétées par
+`seed_courses` pour les labs de démonstration), `[]` = aucune. Tests : `lab/tests/test_checks.py`.
 
 ## Accès aux labs et titres (`lab/views/common.py`, `lab/serializers.py`)
 

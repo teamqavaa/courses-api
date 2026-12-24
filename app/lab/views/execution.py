@@ -1,4 +1,3 @@
-import os
 from datetime import timedelta
 
 import requests
@@ -11,22 +10,21 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
+from lab.checks import run_checks
 from lab.models import RateLimit
+from lab.piston import PistonError, _piston_url, source_files
 from lab.serializers import (
+    CheckRequestSerializer,
+    CheckResponseSerializer,
     ExecuteErrorSerializer,
     ExecuteRequestSerializer,
     ExecuteResponseSerializer,
 )
 
-from .common import get_user_id
+from .common import get_lab, get_user_id
 
 RATE_LIMIT_REQUESTS = 10
 RATE_LIMIT_WINDOW = timedelta(minutes=1)
-
-
-def _piston_url():
-    configured = getattr(settings, 'PISTON_URL', None) or os.getenv('PISTON_URL')
-    return (configured or 'http://localhost:2000').rstrip('/')
 
 
 def _check_rate_limit(user_id):
@@ -95,7 +93,7 @@ def execute_code(request):
     payload = {
         'language': data['language'],
         'version': data['version'],
-        'files': [{'name': data['filename'], 'content': data['code']}],
+        'files': source_files(data['language'], data['filename'], data['code']),
     }
 
     try:
@@ -131,9 +129,54 @@ def execute_code(request):
         )
 
     try:
-        return Response(response.json())
+        result = response.json()
     except ValueError:
         return Response(
             {'error': 'Unexpected response from the code execution service.'},
+            status=status.HTTP_502_BAD_GATEWAY,
+        )
+    # Échec de compilation (TypeScript) : l'erreur est affichée comme celle du programme
+    compile_step = result.get('compile') or {}
+    if compile_step.get('code'):
+        result['run'] = {
+            'stdout': '',
+            'stderr': compile_step.get('stderr') or compile_step.get('output', ''),
+            'code': compile_step['code'],
+        }
+    return Response(result)
+
+
+@extend_schema(
+    request=CheckRequestSerializer,
+    responses={
+        200: CheckResponseSerializer,
+        400: ExecuteErrorSerializer,
+        429: ExecuteErrorSerializer,
+        502: ExecuteErrorSerializer,
+    },
+)
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def check_code(request, lab_id):
+    """POST /api/sessions/<uuid>/check/ {objective_id, code} : exécute les vérifications d'une étape."""
+    user_id = get_user_id(request)
+    lab = get_lab(lab_id, request.user)
+    serializer = CheckRequestSerializer(data=request.data)
+    if not serializer.is_valid():
+        return _validation_error(serializer)
+    objective = lab.objectives.filter(pk=serializer.validated_data['objective_id']).first()
+    if objective is None or not objective.checks:
+        return Response({'error': 'This step has no checks.'}, status=status.HTTP_400_BAD_REQUEST)
+
+    if not _check_rate_limit(user_id):
+        return Response(
+            {'error': 'Rate limit exceeded. Please wait before running again.'},
+            status=status.HTTP_429_TOO_MANY_REQUESTS,
+        )
+    try:
+        return Response(run_checks(lab.language, serializer.validated_data['code'], objective.checks))
+    except PistonError:
+        return Response(
+            {'error': 'Could not reach the code execution service.'},
             status=status.HTTP_502_BAD_GATEWAY,
         )

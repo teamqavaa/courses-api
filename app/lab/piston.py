@@ -5,10 +5,10 @@ La vue /api/execute/ (lab/views/execution.py) garde son propre appel HTTP : ce m
 Il réutilise la même URL (PISTON_URL) et les runtimes installés par infrastructure/piston/install-runtimes.sh
 (les mêmes que contents-lab/lib/lab/languages.ts).
 """
+import os
+
 import requests
 from django.conf import settings
-
-from lab.views.execution import _piston_url
 
 # Runtimes installés dans le conteneur Piston : version et nom de fichier par langage
 RUNTIMES = {
@@ -22,8 +22,25 @@ RUN_TIMEOUT_MS = 3000
 DEFAULT_HTTP_TIMEOUT = 15
 
 
+# tsc de Piston cible ES5 : sans cette bibliothèque, Array.from, Map ou includes() ne compilent pas
+TYPESCRIPT_LIB = {'name': 'lib.ts', 'content': '/// <reference lib="es2021" />\n'}
+
+
 class PistonError(Exception):
     """Piston injoignable, en erreur, ou langage non pris en charge."""
+
+
+def _piston_url():
+    configured = getattr(settings, 'PISTON_URL', None) or os.getenv('PISTON_URL')
+    return (configured or 'http://localhost:2000').rstrip('/')
+
+
+def source_files(language, filename, code):
+    """Fichiers envoyés à Piston ; le premier est le programme exécuté."""
+    files = [{'name': filename, 'content': code}]
+    if language == 'typescript':
+        files.append(TYPESCRIPT_LIB)
+    return files
 
 
 def run_code(language, code, stdin='', timeout=None):
@@ -38,7 +55,7 @@ def run_code(language, code, stdin='', timeout=None):
     payload = {
         'language': language,
         'version': runtime['version'],
-        'files': [{'name': runtime['filename'], 'content': code}],
+        'files': source_files(language, runtime['filename'], code),
         'stdin': stdin or '',
         'run_timeout': RUN_TIMEOUT_MS,
     }
